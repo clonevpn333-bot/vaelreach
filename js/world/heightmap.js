@@ -45,7 +45,10 @@ async function runBands(total, makeJob, onBand, progress, p0, p1) {
   let workers = [];
   try {
     if (typeof Worker === 'undefined') throw new Error('no workers');
-    for (let i = 0; i < n; i++) workers.push(new Worker(new URL('./genworker.js', import.meta.url), { type: 'module' }));
+    // a page served from another origin (the paste-in loader) can only start workers from a same-origin blob
+    const wu = new URL('./genworker.js', import.meta.url), same = wu.origin === location.origin;
+    const src = same ? wu : URL.createObjectURL(new Blob([`import ${JSON.stringify(wu.href)};`], { type: 'text/javascript' }));
+    for (let i = 0; i < n; i++) workers.push(new Worker(src, { type: 'module' }));
   } catch (e) { workers = []; }
   let done = 0;
   if (!workers.length) {
