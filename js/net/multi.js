@@ -31,9 +31,12 @@ export class Multi {
   }
   async connect() {
     let lobby = null;
-    try { lobby = await window.claude?.use?.('room'); } catch (e) { lobby = null; }
-    if (!lobby) { this.status = 'solo'; this._renderList(); return false; }
-    try { this.R = await lobby.join('vr-' + this.roomName); } catch (e) { this.R = lobby; }
+    try { lobby = window.claude?.use ? await window.claude.use('room') : null; } catch (e) { lobby = null; }
+    if (lobby) { try { this.R = await lobby.join('vr-' + this.roomName); } catch (e) { this.R = lobby; } }
+    else if (!window.claude) {  // hosted outside Claude: connect peer-to-peer instead
+      try { const { joinP2P } = await import('./p2p.js'); this.R = await joinP2P('vr-' + this.roomName); } catch (e) { console.warn('p2p', e); this.R = null; }
+    }
+    if (!this.R) { this.status = 'solo'; this._renderList(); return false; }
     const R = this.R;
     R.onPeers((ch) => { for (const p of ch.left) this._drop(p.peer); for (const p of [...ch.joined, ...ch.updated]) this._peer(p); this._renderList(); }, () => { this.status = 'solo'; this._renderList(); });
     R.on('shot', (m) => this._onShot(m));
@@ -148,7 +151,7 @@ export class Multi {
   _renderList() {
     const el = this.listEl; el.textContent = '';
     const head = document.createElement('b');
-    head.textContent = this.status === 'solo' ? 'Exploring solo · multiplayer needs the published game' : this.status === 'offline' ? 'Connecting…' : `Room ${this.roomName} · ${this.remotes.size + 1} here`;
+    head.textContent = this.status === 'solo' ? 'Exploring solo · multiplayer could not connect' : this.status === 'offline' ? 'Connecting…' : `Room ${this.roomName} · ${this.remotes.size + 1} here`;
     el.appendChild(head);
     const me = document.createElement('span'); me.textContent = `${this.name} (you)`; me.style.color = HEX(this.color); el.appendChild(me);
     for (const r of this.remotes.values()) { const s = document.createElement('span'); s.textContent = r.name; s.style.color = HEX(r.color); el.appendChild(s); }

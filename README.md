@@ -12,7 +12,7 @@ python3 -m http.server 8123
 
 Then open http://localhost:8123 in Chrome, Edge or Firefox. Add `#low` or `#high` to the address to choose graphics quality (low suits Chromebooks).
 
-Multiplayer (Explore together) uses the claude.ai artifact room service, so it only works in the hosted Claude artifact build. Locally, Explore runs solo.
+Multiplayer (Explore together) is peer-to-peer: players connect directly over WebRTC, using public Nostr relays only to find each other (via [Trystero](https://github.com/dmotz/trystero), MIT). Everyone who picks the same room name plays together. In the Claude artifact build it uses the artifact room service instead.
 
 ## Controls
 
