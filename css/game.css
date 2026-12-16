@@ -166,3 +166,5 @@ kbd{display:inline-block;min-width:18px;padding:1px 6px;margin:0 3px;border-radi
 .mp-input{position:absolute;left:22px;bottom:260px;width:min(360px,44vw);font:16px 'Segoe UI',system-ui,sans-serif;color:#fff;background:rgba(10,12,18,.75);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:8px 12px;pointer-events:auto;display:none}
 .mp-input.on{display:block}
 .hud.hidden{visibility:hidden}
+
+.tt-tab{display:block;width:100%;margin-top:12px;min-height:40px;font-size:14px;background:rgba(255,255,255,.1);color:#fff}.tt-tab:hover{background:rgba(255,255,255,.18)}

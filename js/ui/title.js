@@ -4,6 +4,23 @@ import { CHAPTERS } from '../game/script.js';
 const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } };
 
+async function openInTab(btn) {
+  const w = window.open('', '_blank');  // open synchronously inside the click so pop-up blockers allow it
+  btn.textContent = 'Opening…';
+  try {
+    const base = new URL('.', document.baseURI).href;
+    let html = await (await fetch(base + 'index.html', { cache: 'no-store' })).text();
+    html = html.replace(/<head>/i, `<head>\n<base href="${base}">`);
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    if (w) w.location.href = url; else location.href = url;
+    btn.textContent = 'Opened in a new tab';
+  } catch (e) { if (w) w.close(); btn.textContent = 'Could not open a tab'; }
+}
+// Outside Claude, offer to reopen the game as its own tab (a blob page with the same file base): escapes
+// embedding boxes such as code playgrounds, where mouse lock and full screen are often not allowed.
+// Wired at import time so it is there while the island is still loading.
+{ const tab = document.getElementById('tt-tab');
+  if (tab && !window.claude && location.protocol !== 'blob:') { tab.hidden = false; tab.addEventListener('click', () => openInTab(tab)); } }
 export class TitleScreen {
   constructor(el, { onQuality, preset }) {
     this.el = el; this.$ = (id) => el.querySelector('#' + id);

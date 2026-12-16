@@ -29,7 +29,7 @@ import { rng } from './core/geo.js';
 
 const canvas = document.getElementById('c');
 // Published build: 3D models live as uploaded assets; map their source paths to the served urls.
-try { const r = !/^(localhost|127\.)/.test(location.hostname) && await fetch('assets/blobmap.json'); if (r && r.ok) { const m = await r.json(); THREE.DefaultLoadingManager.setURLModifier(u => m[u.replace(/^\.\//, '')] || u); } } catch (e) { /* dev server: files are served directly */ }
+try { const r = location.protocol !== 'blob:' && !/^(localhost|127\.)/.test(location.hostname) && await fetch('assets/blobmap.json'); if (r && r.ok) { const m = await r.json(); THREE.DefaultLoadingManager.setURLModifier(u => m[u.replace(/^\.\//, '')] || u); } } catch (e) { /* dev server: files are served directly */ }
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(1);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
