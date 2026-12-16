@@ -1,0 +1,240 @@
+{
+ "speakers": {
+  "ROOK": "female, young adult, moderate pitch, british accent",
+  "ILSA": "female, elderly, low pitch, british accent",
+  "JAX": "male, young adult, high pitch, australian accent",
+  "MARA": "female, middle-aged, moderate pitch, canadian accent",
+  "CORVANE": "male, middle-aged, very low pitch, british accent",
+  "VOSS": "male, middle-aged, low pitch, russian accent",
+  "GUARD": "male, young adult, low pitch, american accent",
+  "VILLAGER": "male, elderly, moderate pitch, british accent",
+  "SEREN": "female, middle-aged, low pitch, whisper"
+ },
+ "lines": {
+  "p_wake1": [
+   "ROOK",
+   "Ugh... salt, sand, and a headache. Where in the drowned world am I?",
+   "groggy, confused, dry humour"
+  ],
+  "p_ilsa1": [
+   "ILSA",
+   "Vaelreach, child. The sea spits up all sorts, but rarely anything breathing. Come up to my hut before the tide changes its mind.",
+   "warm, wry, unhurried"
+  ],
+  "p_ilsa2": [
+   "ILSA",
+   "You carry a wyrm-mark on your wrist. I have not seen one of those since the dragons went quiet.",
+   "hushed, intrigued"
+  ],
+  "p_ilsa3": [
+   "ILSA",
+   "Corvane rules this island from Ashguard. He woke the stone giant Grothmaw to keep us afraid, and broke the Wyrm Flute so no one could call the dragon back.",
+   "grave, bitter, storytelling"
+  ],
+  "p_rook1": [
+   "ROOK",
+   "A flute, a dragon, and a tyrant. Fine. Where do I start?",
+   "sardonic, determined"
+  ],
+  "p_ilsa4": [
+   "ILSA",
+   "The village, past the river. Find Jax. That boy knows every road and every secret, and he never stops talking about either.",
+   "fond, amused"
+  ],
+  "c1_jax1": [
+   "JAX",
+   "Oi, shipwreck! Nobody gets my secrets for free. Beat me round the canyon loop and I will tell you anything.",
+   "cocky, playful, calling out"
+  ],
+  "c1_rook1": [
+   "ROOK",
+   "You are on. Try not to cry when you lose.",
+   "confident, teasing"
+  ],
+  "c1_go": [
+   "JAX",
+   "Three laps! Mind the river crossing, it bites!",
+   "excited, shouting"
+  ],
+  "c1_jaxlead": [
+   "JAX",
+   "See ya at the finish, mate!",
+   "gloating, shouting"
+  ],
+  "c1_jaxbehind": [
+   "JAX",
+   "Oh, come on! Where did you learn to drive like that?",
+   "frustrated, shouting"
+  ],
+  "c1_win": [
+   "JAX",
+   "Alright, alright. A deal is a deal. The flute pieces are hidden in three houses in the village. The elders keep them for Corvane.",
+   "reluctant, conceding"
+  ],
+  "c1_lose": [
+   "JAX",
+   "Ha! Not bad for a fish. Go again, I have got all day.",
+   "laughing, teasing"
+  ],
+  "c2_mara1": [
+   "MARA",
+   "If you are going to rob the elders, do it at night, and keep low. They sleep light and they shout loud.",
+   "low voice, conspiratorial"
+  ],
+  "c2_rook1": [
+   "ROOK",
+   "Crouch, stay in the shadows, grab the pieces. Easy.",
+   "quiet, focused, whispering"
+  ],
+  "c2_piece1": [
+   "ROOK",
+   "One piece. It is warm, like it is breathing.",
+   "whispering, awed"
+  ],
+  "c2_piece2": [
+   "ROOK",
+   "Two down. One to go.",
+   "whispering, pleased"
+  ],
+  "c2_piece3": [
+   "ROOK",
+   "That is all three. Now to get out without waking the whole village.",
+   "whispering, tense"
+  ],
+  "c2_spot1": [
+   "VILLAGER",
+   "Thief! Thief in the house! Somebody fetch the guard!",
+   "panicked, shouting"
+  ],
+  "c2_spot2": [
+   "VILLAGER",
+   "Who is there? Show yourself!",
+   "nervous, suspicious, calling out"
+  ],
+  "c2_lost": [
+   "VILLAGER",
+   "Hm. Must have been the wind.",
+   "muttering, relieved"
+  ],
+  "c3_corv1": [
+   "CORVANE",
+   "So the sea has sent me a little thief. Captain Voss, bring me that flute, and bring me her hands with it.",
+   "cold, menacing, theatrical"
+  ],
+  "c3_voss1": [
+   "VOSS",
+   "Spread out! She runs toward the gorge. Shoot to stop, not to kill. The Magistrate wants her alive.",
+   "angry, shouting an order"
+  ],
+  "c3_guard1": [
+   "GUARD",
+   "Target spotted! Over by the rocks!",
+   "urgent, shouting"
+  ],
+  "c3_guard2": [
+   "GUARD",
+   "Reloading! Cover me!",
+   "urgent, shouting"
+  ],
+  "c3_guard3": [
+   "GUARD",
+   "Lost her. Check the trees.",
+   "frustrated, calling out"
+  ],
+  "c3_rook1": [
+   "ROOK",
+   "Guns. Of course they have guns. Keep moving, keep moving!",
+   "breathless, panicked, running"
+  ],
+  "c3_voss2": [
+   "VOSS",
+   "She is heading for the gorge. Let the giant have her.",
+   "grim, satisfied"
+  ],
+  "c4_rook1": [
+   "ROOK",
+   "The ground is shaking. Oh no. Oh, that is big.",
+   "scared, breathless"
+  ],
+  "c4_corv1": [
+   "CORVANE",
+   "Grothmaw! Grind her into the mountain!",
+   "furious, commanding, shouting"
+  ],
+  "c4_rook2": [
+   "ROOK",
+   "Up the gorge, up the gorge! Do not look back!",
+   "terrified, shouting, running"
+  ],
+  "c4_rook3": [
+   "ROOK",
+   "The shrine! If this flute works, now would be a lovely time.",
+   "breathless, hopeful"
+  ],
+  "c5_ilsa1": [
+   "ILSA",
+   "Play it, child. Play it where the water falls, and let the old song wake her.",
+   "solemn, gentle"
+  ],
+  "c5_seren1": [
+   "SEREN",
+   "Three hundred years of silence... and a small, stubborn human calls my name.",
+   "ancient, slow, majestic"
+  ],
+  "c5_rook1": [
+   "ROOK",
+   "You are Seren. You are... enormous. Please do not eat me.",
+   "awed, nervous"
+  ],
+  "c5_seren2": [
+   "SEREN",
+   "You bear the wyrm-mark. You are my rider, whether you like it or not. Climb on.",
+   "regal, amused"
+  ],
+  "c6_seren1": [
+   "SEREN",
+   "Fly through the rings of mist above the falls. Learn how I move.",
+   "calm, commanding"
+  ],
+  "c6_seren2": [
+   "SEREN",
+   "Good. Now, the towers of Ashguard. Burn them.",
+   "fierce, commanding"
+  ],
+  "c6_voss1": [
+   "VOSS",
+   "Dragon! Everyone to the guns! Shoot it down!",
+   "alarmed, shouting an order"
+  ],
+  "c6_seren3": [
+   "SEREN",
+   "The giant wakes again. Its heart is the glowing stone in its chest. Strike there.",
+   "urgent, focused"
+  ],
+  "c6_corv1": [
+   "CORVANE",
+   "No! You cannot! This island is mine!",
+   "desperate, furious, shouting"
+  ],
+  "c6_win": [
+   "SEREN",
+   "It is done. The stone sleeps, and the island breathes again.",
+   "peaceful, relieved"
+  ],
+  "e_ilsa1": [
+   "ILSA",
+   "The sea sent us something worth keeping, after all.",
+   "warm, content"
+  ],
+  "e_jax1": [
+   "JAX",
+   "Rematch? Me in the buggy, you on the dragon. Totally fair.",
+   "cheeky, laughing"
+  ],
+  "e_rook1": [
+   "ROOK",
+   "Vaelreach. I think I will stay a while.",
+   "peaceful, content"
+  ]
+ }
+}

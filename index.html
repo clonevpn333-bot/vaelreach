@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaelreach</title>
+<meta name="claude:search" content="Vaelreach: an open-world story game in the browser. Race buggies, raid a village at night, escape gunmen, outrun a stone colossus and fly a dragon over waterfalls.">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">{ "imports": { "three": "./lib/three/three.module.js", "three/addons/": "./lib/three/addons/", "three/examples/jsm/": "./lib/three/addons/", "postprocessing": "./lib/postprocessing/postprocessing.js" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="title" class="title loading">
+  <div class="tt-brand"><h1>VAELREACH</h1><p>Race the canyon roads, raid the village at night, outrun a stone colossus and fly a dragon over the falls.</p></div>
+  <div class="tt-panel">
+    <div class="tt-load"><div class="tt-bar"><i id="tt-prog"></i></div><span id="tt-msg">Raising the island</span></div>
+    <div class="tt-menu">
+      <button id="tt-story" class="big" type="button">Start the story</button>
+      <button id="tt-new" class="small" type="button" hidden>Start a new story</button>
+      <div class="tt-sep"><span>or play together</span></div>
+      <div class="tt-fields"><label>Your name<input id="tt-name" maxlength="16" autocomplete="off" spellcheck="false"></label><label>Room<input id="tt-room" maxlength="24" placeholder="open" autocomplete="off" spellcheck="false"></label></div>
+      <button id="tt-explore" class="big alt" type="button">Explore together</button>
+      <p class="tt-note" id="tt-mp">Free roam with everyone who opens this game and picks the same room. Seren the dragon is yours from the start.</p>
+      <div class="tt-row"><span>Graphics</span><button type="button" data-q="low">Chromebook</button><button type="button" data-q="high">High</button></div>
+    </div>
+  </div>
+  <div class="tt-keys"><kbd>WASD</kbd> move <kbd>Mouse</kbd> look <kbd>E</kbd> use <kbd>LMB</kbd> shoot <kbd>G</kbd> call Seren <kbd>T</kbd> chat <kbd>M</kbd> map <kbd>H</kbd> help</div>
+</div>
+<div id="ui"></div>
+<script src="lib/effekseer/effekseer.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

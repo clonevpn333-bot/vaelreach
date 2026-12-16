@@ -1,0 +1,112 @@
+{
+ "terrain": [
+  {
+   "name": "grass",
+   "id": "leafy_grass",
+   "size": 2
+  },
+  {
+   "name": "rock",
+   "id": "rock_face_03",
+   "size": 2.7
+  },
+  {
+   "name": "path",
+   "id": "dirt_floor",
+   "size": 2.07
+  },
+  {
+   "name": "sand",
+   "id": "sand_01",
+   "size": 1.5
+  },
+  {
+   "name": "moss",
+   "id": "forest_leaves_02",
+   "size": 3.001
+  },
+  {
+   "name": "snow",
+   "id": "snow_02",
+   "size": 2
+  },
+  {
+   "name": "cobble",
+   "id": "cobblestone_floor_08",
+   "size": 2
+  },
+  {
+   "name": "pebbles",
+   "id": "ganges_river_pebbles",
+   "size": 2.16
+  },
+  {
+   "name": "mesa",
+   "id": "rock_wall_02",
+   "size": 2
+  },
+  {
+   "name": "ash",
+   "id": "rocks_ground_02",
+   "size": 2
+  },
+  {
+   "name": "drygrass",
+   "id": "grass_path_2",
+   "size": 1
+  },
+  {
+   "name": "forest",
+   "id": "forest_floor",
+   "size": 2.14
+  }
+ ],
+ "surfaces": {
+  "plaster": {
+   "id": "plaster_grey_04",
+   "size": 1.5
+  },
+  "beam": {
+   "id": "rough_wood",
+   "size": 0.5
+  },
+  "planks": {
+   "id": "weathered_planks",
+   "size": 2
+  },
+  "tiles": {
+   "id": "clay_roof_tiles_02",
+   "size": 2.5
+  },
+  "slate": {
+   "id": "roof_slates_02",
+   "size": 3
+  },
+  "thatch": {
+   "id": "thatch_roof_angled",
+   "size": 0.54
+  },
+  "rubble": {
+   "id": "stone_wall",
+   "size": 2
+  },
+  "ashlar": {
+   "id": "stone_wall_04",
+   "size": 1.7
+  },
+  "floor": {
+   "id": "wood_planks_grey",
+   "size": 1.5
+  },
+  "cobble": {
+   "id": "cobblestone_floor_08",
+   "size": 2
+  }
+ },
+ "sky": {
+  "id": "kloofendal_48d_partly_cloudy_puresky",
+  "hdr": "assets/sky_1k.hdr",
+  "ldr": "assets/sky_4k.jpg"
+ },
+ "credits": "Textures and HDRI: Poly Haven (polyhaven.com), CC0."
+}

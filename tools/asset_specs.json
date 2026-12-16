@@ -1,0 +1,696 @@
+{
+ "dragon_ls": {
+  "src": "build/sf/dragon_ls/scene.gltf",
+  "kind": "creature",
+  "fit": {
+   "length": 15
+  },
+  "out": "lineup/dragon_ls.glb"
+ },
+ "house_milekhin": {
+  "src": "build/sf/house_milekhin/scene.gltf",
+  "kind": "building",
+  "fit": {
+   "height": 11.5
+  },
+  "out": "buildings/milekhin.glb"
+ },
+ "house_tudor": {
+  "src": "build/sf/house_tudor/scene.gltf",
+  "kind": "building",
+  "fit": {
+   "height": 8.5
+  },
+  "out": "buildings/cottage.glb"
+ },
+ "troyes_h1": {
+  "src": "build/sf/troyes_h1/scene.gltf",
+  "kind": "building",
+  "fit": {
+   "scale": 1
+  },
+  "out": "lineup/troyes_h1.glb"
+ },
+ "car_porsche930": {
+  "src": "build/sf/car_porsche930/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 4.29
+  },
+  "out": "cars/porsche930.glb"
+ },
+ "car_bmw_m3": {
+  "src": "build/sf/car_bmw_m3/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 4.35
+  },
+  "out": "cars/bmw_m3.glb"
+ },
+ "car_porsche930b": {
+  "src": "build/sf/car_porsche930b/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 4.29
+  },
+  "out": "cars/porsche930b.glb"
+ },
+ "car_300sl": {
+  "src": "build/sf/car_300sl/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 4.52
+  },
+  "out": "cars/300sl.glb"
+ },
+ "car_nsx": {
+  "src": "build/sf/car_nsx/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 4.4
+  },
+  "out": "cars/nsx.glb"
+ },
+ "car_spitfire": {
+  "src": "build/sf/car_spitfire/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 3.78
+  },
+  "out": "cars/spitfire.glb"
+ },
+ "car_f1": {
+  "src": "build/sf/car_f1/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 5.6
+  },
+  "out": "cars/f1.glb"
+ },
+ "car_gt3": {
+  "src": "build/sf/car_gt3/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 4.57
+  },
+  "out": "cars/gt3.glb"
+ },
+ "car_c8": {
+  "src": "build/sf/car_c8/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 4.63
+  },
+  "out": "cars/c8.glb"
+ },
+ "car_mclaren_spider": {
+  "src": "build/sf/car_mclaren_spider/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 4.54
+  },
+  "out": "cars/mclaren_spider.glb"
+ },
+ "car_rx7": {
+  "src": "build/sf/car_rx7/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 4.29
+  },
+  "out": "cars/rx7.glb"
+ },
+ "car_db11": {
+  "src": "build/sf/car_db11/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 4.74
+  },
+  "out": "cars/db11.glb"
+ },
+ "car_gallardo": {
+  "src": "build/sf/car_gallardo/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 4.3
+  },
+  "out": "cars/gallardo.glb"
+ },
+ "car_one1": {
+  "src": "build/sf/car_one1/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 4.5
+  },
+  "out": "cars/one1.glb"
+ },
+ "car_ferzor": {
+  "src": "build/sf/car_ferzor/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 4.6
+  },
+  "out": "cars/ferzor.glb"
+ },
+ "car_w201": {
+  "src": "build/sf/car_w201/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 4.45
+  },
+  "out": "cars/w201.glb"
+ },
+ "car_rs5": {
+  "src": "build/sf/car_rs5/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 4.72
+  },
+  "out": "cars/rs5.glb"
+ },
+ "car_gt2rs": {
+  "src": "build/sf/car_gt2rs/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 4.55
+  },
+  "out": "cars/gt2rs.glb"
+ },
+ "car_mp412c": {
+  "src": "build/sf/car_mp412c/scene.gltf",
+  "kind": "vehicle",
+  "fit": {
+   "length": 4.51
+  },
+  "out": "cars/mp412c.glb"
+ },
+ "mb_tavern": {
+  "src": "build/sf/mb_tavern/scene.gltf",
+  "kind": "building",
+  "fit": {
+   "height": 11
+  },
+  "out": "buildings/tavern.glb"
+ },
+ "mb_townhouse": {
+  "src": "build/sf/mb_townhouse/scene.gltf",
+  "kind": "building",
+  "fit": {
+   "height": 12.5
+  },
+  "out": "buildings/townhouse.glb"
+ },
+ "mb_gatehouse": {
+  "src": "build/sf/mb_gatehouse/scene.gltf",
+  "kind": "building",
+  "fit": {
+   "height": 12
+  },
+  "out": "buildings/gatehouse.glb"
+ },
+ "mb_windmill": {
+  "src": "build/sf/mb_windmill/scene.gltf",
+  "kind": "building",
+  "fit": {
+   "height": 15
+  },
+  "out": "buildings/windmill.glb"
+ },
+ "ph_wooden_barrels_01": {
+  "src": "build/ph/models/wooden_barrels_01/wooden_barrels_01_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "props/wooden_barrels_01.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "variants": [
+   "barrel01$",
+   "barrel02$"
+  ]
+ },
+ "ph_barrel_03": {
+  "src": "build/ph/models/barrel_03/barrel_03_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "props/barrel_03.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "rejected": true
+ },
+ "ph_wine_barrel_01": {
+  "src": "build/ph/models/wine_barrel_01/wine_barrel_01_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "props/wine_barrel_01.glb",
+  "license": "CC0",
+  "source": "polyhaven"
+ },
+ "ph_wooden_crate_01": {
+  "src": "build/ph/models/wooden_crate_01/wooden_crate_01_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "props/wooden_crate_01.glb",
+  "license": "CC0",
+  "source": "polyhaven"
+ },
+ "ph_wooden_crate_02": {
+  "src": "build/ph/models/wooden_crate_02/wooden_crate_02_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "props/wooden_crate_02.glb",
+  "license": "CC0",
+  "source": "polyhaven"
+ },
+ "ph_wooden_bucket_01": {
+  "src": "build/ph/models/wooden_bucket_01/wooden_bucket_01_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "props/wooden_bucket_01.glb",
+  "license": "CC0",
+  "source": "polyhaven"
+ },
+ "ph_wooden_lantern_01": {
+  "src": "build/ph/models/wooden_lantern_01/wooden_lantern_01_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "props/wooden_lantern_01.glb",
+  "license": "CC0",
+  "source": "polyhaven"
+ },
+ "ph_treasure_chest": {
+  "src": "build/ph/models/treasure_chest/treasure_chest_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "props/treasure_chest.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "profile": {
+   "faces": 16000
+  }
+ },
+ "ph_painted_wooden_bench": {
+  "src": "build/ph/models/painted_wooden_bench/painted_wooden_bench_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "props/painted_wooden_bench.glb",
+  "license": "CC0",
+  "source": "polyhaven"
+ },
+ "ph_wooden_picnic_table": {
+  "src": "build/ph/models/wooden_picnic_table/wooden_picnic_table_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "props/wooden_picnic_table.glb",
+  "license": "CC0",
+  "source": "polyhaven"
+ },
+ "ph_planter_box_01": {
+  "src": "build/ph/models/planter_box_01/planter_box_01_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "props/planter_box_01.glb",
+  "license": "CC0",
+  "source": "polyhaven"
+ },
+ "ph_wicker_basket_01": {
+  "src": "build/ph/models/wicker_basket_01/wicker_basket_01_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "props/wicker_basket_01.glb",
+  "license": "CC0",
+  "source": "polyhaven"
+ },
+ "ph_stone_fire_pit": {
+  "src": "build/ph/models/stone_fire_pit/stone_fire_pit_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "props/stone_fire_pit.glb",
+  "license": "CC0",
+  "source": "polyhaven"
+ },
+ "ph_shrub_02": {
+  "src": "build/ph/models/shrub_02/shrub_02_1k.gltf",
+  "kind": "plant",
+  "fit": {
+   "scale": 1
+  },
+  "out": "plants/shrub_02.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "variants": [
+   "_a$",
+   "_b$",
+   "_c$",
+   "_d$"
+  ]
+ },
+ "ph_shrub_03": {
+  "src": "build/ph/models/shrub_03/shrub_03_1k.gltf",
+  "kind": "plant",
+  "fit": {
+   "scale": 1
+  },
+  "out": "plants/shrub_03.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "variants": [
+   "_a$",
+   "_b$",
+   "_c$",
+   "_d$"
+  ]
+ },
+ "ph_shrub_04": {
+  "src": "build/ph/models/shrub_04/shrub_04_1k.gltf",
+  "kind": "plant",
+  "fit": {
+   "scale": 1
+  },
+  "out": "plants/shrub_04.glb",
+  "license": "CC0",
+  "source": "polyhaven"
+ },
+ "ph_fern_02": {
+  "src": "build/ph/models/fern_02/fern_02_1k.gltf",
+  "kind": "plant",
+  "fit": {
+   "scale": 1
+  },
+  "out": "plants/fern_02.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "variants": [
+   "_a$",
+   "_b$",
+   "_c$"
+  ]
+ },
+ "ph_rock_moss_set_01": {
+  "src": "build/ph/models/rock_moss_set_01/rock_moss_set_01_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "plants/rock_moss_set_01.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "profile": {
+   "faces": 12000
+  },
+  "variants": [
+   "rock01",
+   "rock02",
+   "rock03",
+   "rock04",
+   "rock05",
+   "rock06"
+  ],
+  "rejected": true
+ },
+ "ph_tree_stump_01": {
+  "src": "build/ph/models/tree_stump_01/tree_stump_01_1k.gltf",
+  "kind": "plant",
+  "fit": {
+   "scale": 1
+  },
+  "out": "plants/tree_stump_01.glb",
+  "license": "CC0",
+  "source": "polyhaven"
+ },
+ "ph_dandelion_01": {
+  "src": "build/ph/models/dandelion_01/dandelion_01_1k.gltf",
+  "kind": "plant",
+  "fit": {
+   "scale": 1
+  },
+  "out": "plants/dandelion_01.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "variants": [
+   "_a_",
+   "_c_",
+   "_e_"
+  ]
+ },
+ "ph_nettle_plant": {
+  "src": "build/ph/models/nettle_plant/nettle_plant_1k.gltf",
+  "kind": "plant",
+  "fit": {
+   "scale": 1
+  },
+  "out": "plants/nettle_plant.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "variants": [
+   "tall_a",
+   "medium_a",
+   "small_a"
+  ],
+  "rejected": true
+ },
+ "ph_weed_plant_02": {
+  "src": "build/ph/models/weed_plant_02/weed_plant_02_1k.gltf",
+  "kind": "plant",
+  "fit": {
+   "scale": 1
+  },
+  "out": "plants/weed_plant_02.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "variants": [
+   "_a_",
+   "_c_",
+   "_e_"
+  ]
+ },
+ "stall_food": {
+  "src": "build/sf/stall_food/scene.gltf",
+  "kind": "prop",
+  "fit": {
+   "height": 2.7
+  },
+  "out": "props/stall_food.glb",
+  "profile": {
+   "faces": 12000
+  }
+ },
+ "stall_1": {
+  "src": "build/sf/stall_1/scene.gltf",
+  "kind": "prop",
+  "fit": {
+   "height": 2.6
+  },
+  "out": "props/stall_1.glb"
+ },
+ "stall_3": {
+  "src": "build/sf/stall_3/scene.gltf",
+  "kind": "prop",
+  "fit": {
+   "height": 2.6
+  },
+  "out": "props/stall_3.glb"
+ },
+ "stall_4": {
+  "src": "build/sf/stall_4/scene.gltf",
+  "kind": "prop",
+  "fit": {
+   "height": 2.5
+  },
+  "out": "props/stall_4.glb"
+ },
+ "well_wood": {
+  "src": "build/sf/well_wood/scene.gltf",
+  "kind": "prop",
+  "fit": {
+   "height": 3.3
+  },
+  "out": "props/well_wood.glb",
+  "profile": {
+   "faces": 14000,
+   "tex": 1024
+  }
+ },
+ "lamp_post": {
+  "src": "build/sf/lamp_post/scene.gltf",
+  "kind": "prop",
+  "fit": {
+   "height": 3.3
+  },
+  "out": "props/lamp_post.glb"
+ },
+ "mon_hound": {
+  "src": "build/sf/hound/scene.gltf",
+  "kind": "creature",
+  "fit": {
+   "length": 3.2
+  },
+  "out": "monsters/hound.glb"
+ },
+ "mon_maw": {
+  "src": "build/sf/maw/scene.gltf",
+  "kind": "creature",
+  "fit": {
+   "height": 3.0
+  },
+  "out": "monsters/maw.glb"
+ },
+ "mon_troll": {
+  "src": "build/sf/troll/scene.gltf",
+  "kind": "creature",
+  "fit": {
+   "height": 4.4
+  },
+  "out": "monsters/troll.glb"
+ },
+ "lm_rock_moss_01": {
+  "src": "build/ph/models/rock_moss_set_01/rock_moss_set_01_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "landmarks/rock_moss_01.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "profile": {
+   "faces": 5000,
+   "tex": 512
+  }
+ },
+ "lm_rock_moss_02": {
+  "src": "build/ph/models/rock_moss_set_02/rock_moss_set_02_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "landmarks/rock_moss_02.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "profile": {
+   "faces": 5000,
+   "tex": 512
+  }
+ },
+ "lm_boulder_01": {
+  "src": "build/ph/models/boulder_01/boulder_01_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "landmarks/boulder_01.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "profile": {
+   "faces": 3500,
+   "tex": 512
+  }
+ },
+ "lm_boulder_n2": {
+  "src": "build/ph/models/namaqualand_boulder_02/namaqualand_boulder_02_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "landmarks/boulder_n2.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "profile": {
+   "faces": 3500,
+   "tex": 512
+  }
+ },
+ "lm_boulder_n5": {
+  "src": "build/ph/models/namaqualand_boulder_05/namaqualand_boulder_05_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "landmarks/boulder_n5.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "profile": {
+   "faces": 3500,
+   "tex": 512
+  }
+ },
+ "lm_log": {
+  "src": "build/ph/models/dead_tree_trunk_02/dead_tree_trunk_02_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "landmarks/log.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "profile": {
+   "faces": 3500,
+   "tex": 512
+  }
+ },
+ "lm_statue": {
+  "src": "build/ph/models/gothic_statue/gothic_statue_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "landmarks/statue.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "profile": {
+   "faces": 4000,
+   "tex": 512
+  }
+ },
+ "lm_milcrate": {
+  "src": "build/ph/models/wooden_military_crate/wooden_military_crate_1k.gltf",
+  "kind": "prop",
+  "fit": {
+   "scale": 1
+  },
+  "out": "landmarks/milcrate.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "profile": {
+   "faces": 1500,
+   "tex": 512
+  }
+ },
+ "lm_fort": {
+  "src": "build/ph/models/modular_fort_01/modular_fort_01_1k.gltf",
+  "kind": "building",
+  "fit": {
+   "scale": 1
+  },
+  "out": "landmarks/fort.glb",
+  "license": "CC0",
+  "source": "polyhaven",
+  "profile": {
+   "faces": 30000,
+   "tex": 1024
+  }
+ }
+}
