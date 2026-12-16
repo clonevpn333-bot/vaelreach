@@ -8,7 +8,8 @@ import { W } from './heightmap.js';
 import { rng } from '../core/geo.js';
 import { KIT, rectsOverlap, rectCorners } from './townkit.js';
 
-export const M = { PLASTER: 0, STONE: 1, TIMBER: 2, TILE: 3, THATCH: 4, PLANK: 5, GLASS: 6, DOOR: 7, IRON: 8, CLOTH: 9, SLATE: 10, ADOBE: 11 };
+export const M = { PLASTER: 0, STONE: 1, TIMBER: 2, TILE: 3, THATCH: 4, PLANK: 5, GLASS: 6, DOOR: 7, IRON: 8, CLOTH: 9, SLATE: 10, ADOBE: 11,
+  BRICK: 12, CONCRETE: 13, METAL: 14, OFFICE: 15, ROOF: 16, PAVING: 17, HAZARD: 18, RUST: 19, FLATS: 20, CURTAIN: 21, SHOP: 22, NEON: 23, ASPHALT: 24, LAMP: 25 };
 
 const STYLES = {
   port: { wall: [0xe9e4d8, 0xdfe3e6, 0xd8cfc0], base: M.STONE, baseCol: 0x9a958c, roof: M.SLATE, roofCol: [0x4a5866, 0x5a6470, 0x3f4c58], trim: 0x3a5f7d, pitch: 0.75, floors: [1, 2], timber: false },
@@ -20,8 +21,8 @@ const STYLES = {
 };
 
 // ---------- geometry builder (metre UVs, material id, colour) ----------
-class GB {
-  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.m = []; this.i = []; this.mat = new THREE.Matrix4(); this.nm = new THREE.Matrix3(); }
+export class GB {
+  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.m = []; this.i = []; this.mat = new THREE.Matrix4(); this.nm = new THREE.Matrix3(); this.uo = [0, 0]; }
   setXf(m) { this.mat.copy(m); this.nm.getNormalMatrix(m); return this; }
   quad(a, b, c, d, mat, col, uvs = null) {
     // a-b-c-d counter-clockwise seen from outside; uv: metres along a->b and a->d
@@ -30,7 +31,7 @@ class GB {
     const lu = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), lv = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]);
     const uv = uvs || [[0, 0], [lu, 0], [lu, lv], [0, lv]];
     const cc = new THREE.Color(col), base = this.p.length / 3;
-    for (let k = 0; k < 4; k++) { this.p.push(v[k].x, v[k].y, v[k].z); this.n.push(nrm.x, nrm.y, nrm.z); this.u.push(uv[k][0], uv[k][1]); this.c.push(cc.r, cc.g, cc.b); this.m.push(mat); }
+    for (let k = 0; k < 4; k++) { this.p.push(v[k].x, v[k].y, v[k].z); this.n.push(nrm.x, nrm.y, nrm.z); this.u.push(uv[k][0] + this.uo[0], uv[k][1] + this.uo[1]); this.c.push(cc.r, cc.g, cc.b); this.m.push(mat); }
     this.i.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
   tri(a, b, c, mat, col) {
@@ -75,9 +76,161 @@ varying float vMat; varying vec2 vBuv;
 float bh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float bn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(bh(i), bh(i + vec2(1, 0)), f.x), mix(bh(i + vec2(0, 1)), bh(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p){ return bn(p) * 0.5 + bn(p * 2.1) * 0.3 + bn(p * 4.3) * 0.2; }
+uniform float uLit;
+vec3 bEm = vec3(0.0);
+// window grid: cell size c, glass rect g (x0, y0, x1, y1 in cell metres); returns glass mask, sets lit in .y
+vec2 winCell(vec2 uv, vec2 c, vec4 g) {
+  vec2 q = uv / c, f = fract(q) * c, id = floor(q);
+  float aa = 0.02;
+  float m = smoothstep(g.x - aa, g.x + aa, f.x) * smoothstep(g.z + aa, g.z - aa, f.x) * smoothstep(g.y - aa, g.y + aa, f.y) * smoothstep(g.w + aa, g.w - aa, f.y);
+  float r = bh(id + 17.0);
+  return vec2(m, step(0.6, r) * (0.2 + 0.8 * bh(id * 1.7 + 3.0)));
+}
+// world-space view ray and wall frame, filled in main() before surf() runs
+vec3 gRd = vec3(0.0, 0.0, -1.0), gT = vec3(1.0, 0.0, 0.0), gN = vec3(0.0, 0.0, 1.0);
+// Interior mapping: every window cell is a room behind the glass (back wall, side walls, floor, ceiling, a piece
+// of furniture, blinds). The ray from the camera is traced through the room box, so rooms keep their depth and
+// parallax as you walk past. lit 0..1 switches the ceiling light on; returns the colour seen through the glass.
+vec3 roomOf(vec2 uv, vec2 c, vec4 g, float lit) {
+  vec2 id = floor(uv / c), f = fract(uv / c) * c;
+  vec3 d = vec3(dot(gRd, gT), gRd.y, -dot(gRd, gN));
+  d.z = max(d.z, 0.04);
+  d.x = abs(d.x) < 1e-4 ? 1e-4 : d.x; d.y = abs(d.y) < 1e-4 ? 1e-4 : d.y;
+  float r = bh(id + 3.0), r2 = bh(id + 11.0), r3 = bh(id + 23.0), r4 = bh(id + 31.0);
+  float D = c.x * (1.1 + 0.9 * r4);
+  vec3 p = vec3(f, 0.0);
+  vec3 tt = vec3(((d.x > 0.0 ? c.x : 0.0) - p.x) / d.x, ((d.y > 0.0 ? c.y : 0.0) - p.y) / d.y, D / d.z);
+  float t = min(min(tt.x, tt.y), tt.z); vec3 h = p + d * t;
+  vec3 wall = mix(mix(vec3(0.78, 0.7, 0.58), vec3(0.56, 0.63, 0.66), step(0.45, r)), vec3(0.7, 0.52, 0.46), step(0.85, r)) * (0.75 + 0.25 * r2);
+  vec3 col;
+  if (t == tt.z) {
+    col = wall;
+    if (c.x > 3.0) { // shop: shelving with goods on the back wall, a counter in front
+      float sh = fract(h.y / 0.55), row = floor(h.y / 0.55), slot = floor(h.x / 0.32);
+      float goods = step(0.12, sh) * step(sh, 0.8) * step(0.25, bh(vec2(slot, row) + id));
+      vec3 gc = vec3(bh(vec2(slot, row) + 1.0), bh(vec2(slot, row) + 2.0), bh(vec2(slot, row) + 3.0)) * 0.7 + 0.15;
+      col = h.y < 2.6 ? mix(vec3(0.24, 0.18, 0.13) * (0.7 + 0.3 * step(0.8, sh)), gc, goods) : wall;
+    }
+    float fx = h.x / c.x;
+    if (h.y < c.y * (0.22 + 0.16 * r3) && abs(fx - 0.25 - r2 * 0.5) < 0.14 + r * 0.14) col = mix(vec3(0.16, 0.12, 0.1), vec3(0.3, 0.32, 0.36), r3);   // sofa / desk / shelf
+    else if (abs(h.y - c.y * 0.58) < c.y * 0.12 && abs(fx - 0.6 + r * 0.2) < 0.1) col = mix(vec3(0.5, 0.3, 0.2), vec3(0.2, 0.3, 0.45), r4); // picture
+  } else if (t == tt.x) col = wall * 0.78;
+  else if (d.y < 0.0 && c.x > 3.0 && h.z > D * 0.25 && h.z < D * 0.4) col = vec3(0.2, 0.14, 0.1);
+  else if (d.y < 0.0) col = mix(vec3(0.34, 0.22, 0.14), vec3(0.4, 0.4, 0.42), step(0.6, r2)) * (0.8 + 0.25 * fract(h.z * 1.3 + h.x * 0.2));
+  else col = vec3(0.86, 0.85, 0.82);
+  // a ceiling lamp in the middle of the room
+  vec3 lp = vec3(c.x * 0.5, c.y - 0.25, D * 0.45);
+  float fall = 1.0 / (1.0 + dot(h - lp, h - lp) * 0.35);
+  vec3 lc = mix(vec3(1.0, 0.72, 0.45), vec3(0.78, 0.86, 1.0), step(0.72, r4));
+  vec3 day = col * 0.09 * (1.0 - 0.55 * h.z / D);
+  vec3 em = mix(day, col * lc * (0.25 + 1.1 * fall) * (1.0 - 0.3 * h.z / D), lit);
+  if (t == tt.y && d.y > 0.0) em += lc * lit * smoothstep(0.5, 0.0, length(h.xz - lp.xz) / c.x) * 1.4; // lamp hot spot
+  // blinds pulled part-way down in some windows
+  float bl = step(0.55, r3) * (0.15 + 0.6 * r2);
+  if (f.y > g.w - (g.w - g.y) * bl) {
+    float slat = 0.75 + 0.25 * step(0.5, fract(f.y / 0.09));
+    em = mix(vec3(0.82, 0.78, 0.7) * 0.07, vec3(0.95, 0.82, 0.6) * 0.5 * lit, lit) * slat;
+  }
+  // the window is set back into the wall: the reveal shades the top and sides of the pane
+  em *= smoothstep(0.0, 0.3, g.w - f.y) * 0.4 + 0.6;
+  return em;
+}
+vec4 glassOf(vec2 uv, vec2 w, float ao) {
+  // dark reflective glass with a lit/unlit room behind it
+  float tint = bh(floor(uv / 3.0) + 5.0);
+  vec3 g = mix(vec3(0.03, 0.035, 0.04), vec3(0.05, 0.06, 0.07), tint);
+  bEm = w.x * w.y * uLit * mix(vec3(1.0, 0.7, 0.4), vec3(0.7, 0.82, 1.0), step(0.7, tint)) * 0.95;
+  return vec4(g, 0.06);
+}
+vec4 roomGlass(vec2 uv, vec2 c, vec4 gr, vec2 w) {
+  float lit = clamp(w.y * 1.6, 0.0, 1.0) * clamp(uLit * 1.4, 0.0, 1.0);
+  bEm = roomOf(uv, c, gr, lit) * w.x * (0.55 + 0.6 * uLit);
+  return vec4(vec3(0.035, 0.04, 0.045), 0.05);
+}
 // returns albedo multiplier (rgb) and roughness in w; also bump-ish shade
 vec4 surf(float id, vec2 uv, inout float ao) {
   float m = floor(id + 0.5);
+  if (m >= 12.0) {
+    if (m == 12.0 || m == 20.0) { // brick (running bond), optionally with sash windows
+      vec2 s = vec2(0.24, 0.075); vec2 q = uv / s; q.x += mod(floor(q.y), 2.0) * 0.5;
+      vec2 f = fract(q), c = floor(q); float r = bh(c);
+      float edge = min(min(f.x, 1.0 - f.x) * s.x, min(f.y, 1.0 - f.y) * s.y);
+      float mortar = smoothstep(0.004, 0.011, edge);
+      vec3 b = vec3(0.86 + r * 0.28, 0.82 + r * 0.22, 0.8 + r * 0.2) * mix(vec3(1.45, 1.4, 1.3), vec3(1.0), mortar) * (0.85 + fbm(uv * 1.5) * 0.3);
+      b *= 1.0 - smoothstep(0.6, 0.0, fract(uv.y / 3.4)) * 0.0;
+      ao *= mix(0.7, 1.0, mortar);
+      if (m == 20.0) {
+        vec2 w = winCell(uv, vec2(2.8, 3.4), vec4(0.7, 0.9, 2.1, 2.7));
+        vec2 fw = fract(uv / vec2(2.8, 3.4)) * vec2(2.8, 3.4);
+        float sill = step(0.75, fw.y) * step(fw.y, 0.9) * step(0.55, fw.x) * step(fw.x, 2.25);
+        float bar = step(abs(fw.x - 1.4), 0.03) + step(abs(fw.y - 1.85), 0.03);
+        if (w.x > 0.5) { vec4 g = roomGlass(uv, vec2(2.8, 3.4), vec4(0.7, 0.9, 2.1, 2.7), w); float bb = clamp(bar, 0.0, 1.0); bEm *= 1.0 - bb; return vec4(mix(g.rgb, vec3(0.85), bb), mix(g.w, 0.6, bb)); }
+        float frame = step(0.62, fw.x) * step(fw.x, 2.18) * step(0.82, fw.y) * step(fw.y, 2.78); if (frame > 0.5) return vec4(vec3(0.9, 0.88, 0.82), 0.6);
+        b = mix(b, vec3(1.25), sill);
+      }
+      return vec4(b, 0.9);
+    }
+    if (m == 13.0 || m == 15.0) { // cast concrete panels, optionally with office ribbon windows
+      vec2 p = fract(uv / vec2(3.0, 1.7));
+      float joint = smoothstep(0.0, 0.012, p.x) * smoothstep(0.0, 0.02, p.y);
+      float stain = fbm(uv * vec2(1.2, 0.25)) * smoothstep(0.0, 0.4, fract(uv.y / 3.4)) * 0.22;
+      vec3 c = vec3(0.98 + fbm(uv * 3.0) * 0.12 - stain) * mix(0.7, 1.0, joint);
+      if (m == 15.0) {
+        vec2 w = winCell(uv, vec2(1.6, 3.4), vec4(0.06, 0.95, 1.54, 3.1));
+        if (w.x > 0.5) return roomGlass(uv, vec2(1.6, 3.4), vec4(0.06, 0.95, 1.54, 3.1), w);
+      }
+      return vec4(c, 0.92);
+    }
+    if (m == 21.0) { // curtain wall: full-height glass with mullions and spandrels
+      vec2 f = fract(uv / vec2(1.5, 3.4)) * vec2(1.5, 3.4);
+      float mull = step(f.x, 0.06) + step(f.y, 0.1);
+      float span = step(2.9, f.y);
+      vec2 w = winCell(uv, vec2(1.5, 3.4), vec4(0.06, 0.1, 1.5, 2.9));
+      if (mull + span > 0.5) return vec4(vec3(0.42), 0.35);
+      return roomGlass(uv, vec2(1.5, 3.4), vec4(0.06, 0.1, 1.5, 2.9), w);
+    }
+    if (m == 14.0) { // corrugated sheet metal with rust streaks
+      float rib = sin(uv.x / 0.076 * 3.14159);
+      ao *= 0.8 + 0.2 * rib;
+      float rust = smoothstep(0.55, 0.85, fbm(vec2(uv.x * 2.0, uv.y * 0.35))) * 0.6;
+      return vec4(mix(vec3(1.0 + rib * 0.05), vec3(0.62, 0.34, 0.2), rust), 0.5 + rust * 0.4);
+    }
+    if (m == 16.0) { // tar and gravel roof
+      return vec4(vec3(0.42 + bn(uv * 40.0) * 0.12 + fbm(uv * 0.5) * 0.12), 0.95);
+    }
+    if (m == 17.0) { // paving slabs with kerb line
+      vec2 f = fract(uv / 1.2); float j = smoothstep(0.0, 0.025, f.x) * smoothstep(0.0, 0.025, f.y) * smoothstep(1.0, 0.975, f.x) * smoothstep(1.0, 0.975, f.y);
+      float r = bh(floor(uv / 1.2));
+      ao *= mix(0.72, 1.0, j);
+      return vec4(vec3(0.9 + r * 0.14) * (0.9 + fbm(uv * 4.0) * 0.18), 0.88);
+    }
+    if (m == 18.0) { // hazard stripes
+      float st = step(0.5, fract((uv.x + uv.y) / 0.6));
+      return vec4(mix(vec3(1.1, 0.78, 0.1), vec3(0.08), st), 0.6);
+    }
+    if (m == 19.0) { // painted steel with rust
+      float rust = smoothstep(0.5, 0.8, fbm(uv * vec2(0.8, 0.3) + 4.0)) * 0.8;
+      return vec4(mix(vec3(1.0), vec3(0.55, 0.3, 0.18), rust), 0.55 + rust * 0.35);
+    }
+    if (m == 22.0) { // shopfront: big lit windows, dark frames
+      vec2 f = fract(uv / vec2(4.0, 4.0)) * 4.0;
+      float glass = step(0.25, f.x) * step(f.x, 3.75) * step(0.45, f.y) * step(f.y, 3.2);
+      float door = step(1.6, f.x) * step(f.x, 2.4) * step(f.y, 2.6);
+      float mul = step(abs(fract(uv.x / 2.0) - 0.5), 0.012) * step(0.45, f.y) * step(f.y, 3.2) + step(abs(f.y - 2.55), 0.03) * glass;
+      if (mul > 0.5 && door < 0.5) return vec4(vec3(0.12), 0.5);
+      if (glass > 0.5) { bEm = roomOf(uv, vec2(4.0, 4.0), vec4(0.25, 0.45, 3.75, 3.2), 0.6 + 0.4 * bh(floor(uv / 4.0))) * (0.3 + 0.35 * uLit); return vec4(vec3(0.03, 0.035, 0.04), 0.04); }
+      return vec4(vec3(0.3) * (1.0 - door * 0.5), 0.6);
+    }
+    if (m == 23.0) { // neon: emissive vertex colour
+      bEm = vec3(-5.0); return vec4(vec3(0.6), 0.4);
+    }
+    if (m == 25.0) { // street lamp glass: glows more when it is dark or overcast
+      bEm = vec3(-(0.25 + uLit * 4.5)); return vec4(vec3(0.9), 0.4);
+    }
+    if (m == 24.0) { // asphalt
+      return vec4(vec3(0.22 + bn(uv * 30.0) * 0.08 + fbm(uv * 0.4) * 0.08), 0.9);
+    }
+  }
   if (m == 1.0) { // stone courses
     vec2 s = vec2(0.62, 0.34); vec2 q = uv / s; q.x += mod(floor(q.y), 2.0) * 0.5;
     vec2 f = fract(q), c = floor(q); float r = bh(c);
@@ -128,11 +281,18 @@ vec4 surf(float id, vec2 uv, inout float ao) {
   return vec4(vec3(1.0), 0.5); // iron
 }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+  gRd = normalize((vec4(-vViewPosition, 0.0) * viewMatrix).xyz);
+  gN = normalize((vec4(vNormal, 0.0) * viewMatrix).xyz);
+  gT = normalize(cross(vec3(0.0, 1.0, 0.0), gN + vec3(1e-4, 0.0, 0.0)));
   float bAO = 1.0; vec4 S = surf(vMat, vBuv, bAO);
   diffuseColor.rgb *= S.rgb * bAO;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-  roughnessFactor = S.w;`);
+  roughnessFactor = S.w;`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  totalEmissiveRadiance += bEm.x < 0.0 ? -bEm.x * vColor.rgb : bEm;`);
+    sh.uniforms.uLit = mat.userData.lit;
   };
+  mat.userData.lit = { value: 0.35 };
   mat.customProgramCacheKey = () => 'bld';
   return mat;
 }
@@ -307,7 +467,7 @@ export class Towns {
     this.houses = []; this.props = []; this.chests = []; this.doors = []; this.lamps = [];
     this.colliders = []; // {x,z,r, boxes:[world-space [cx,cy,cz,hx,hy,hz,yaw]]}
     this.parking = []; this.pois = [];
-    for (const t of world.towns) this._town(t);
+    for (const t of world.towns) if (!t.city) this._town(t);
     if (kit && propKit) { this._wayside(); this._caches(); }
     this._streetParking();
     this._doorsAndChests();
@@ -631,6 +791,7 @@ export class Towns {
   _streetParking() {
     const w = this.world, R = rng(777);
     for (const t of w.towns) {
+      if (t.city) continue;
       const plaza = t.kind === 'hamlet' ? 8 : Math.min(24, 10 + t.r * 0.07);
       for (const rd of w.roads.filter(r => r.from === t.id || r.to === t.id)) {
         let acc = 0, next = 14 + R() * 20;

@@ -56,6 +56,12 @@ export class Audio {
       case 'splash': { this._env(env, t, 0.01, 0.5, 0.4); this._noise(env, t, 0.5, 1800, 300, 0.6, 'lowpass'); break; }
       case 'hurt': { this._env(env, t, 0.005, 0.2, 0.5); this._noise(env, t, 0.2, 500, 150, 0.8, 'lowpass'); break; }
       case 'alert': { for (const [k, fr] of [[0, 660], [1, 880]]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = fr; this._env(g, t + k * 0.12, 0.005, 0.1, 0.12); o.connect(g); g.connect(out); o.start(t + k * 0.12); o.stop(t + k * 0.12 + 0.14); } break; }
+      case 'thunder': { // a crack, then a long rolling rumble
+        this._env(env, t, 0.01, 4.5, 1.0);
+        this._noise(env, t, 0.4, 2600, 300, 0.6, 'lowpass');
+        const g2 = c.createGain(); g2.connect(out); g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(1.3, t + 0.35);
+        g2.gain.exponentialRampToValueAtTime(0.5, t + 1.6); g2.gain.exponentialRampToValueAtTime(0.0001, t + 5.5);
+        this._noise(g2, t, 5.5, 220, 45, 0.8, 'lowpass'); this._noise(g2, t + 0.6, 4.5, 140, 40, 1.2, 'lowpass'); break; }
       default: break;
     }
   }
@@ -64,6 +70,20 @@ export class Audio {
     const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380; const g = c.createGain(); g.gain.value = 0.05;
     const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 0.08; lg.gain.value = 160; lfo.connect(lg); lg.connect(f.frequency); lfo.start();
     s.connect(f); f.connect(g); g.connect(this.master); s.start(); this.windGain = g;
+  }
+  // rain bed: two filtered noise layers (hiss + low patter); storm adds wind
+  setRain(level, storm = 0) {
+    if (!this.ctx) return;
+    if (!this.rainG) {
+      const c = this.ctx, mk = (type, f, q) => { const s = c.createBufferSource(); s.buffer = this.noise; s.loop = true; s.playbackRate.value = 0.7 + Math.random() * 0.2;
+        const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; s.connect(fl); s.start(0, Math.random() * 1.5); return fl; };
+      this.rainG = c.createGain(); this.rainG.gain.value = 0; this.rainG.connect(this.master);
+      const hiss = mk('highpass', 2400, 0.5), patter = mk('bandpass', 900, 0.7), hg = c.createGain(), pg = c.createGain();
+      hg.gain.value = 0.55; pg.gain.value = 0.8; hiss.connect(hg); patter.connect(pg); hg.connect(this.rainG); pg.connect(this.rainG);
+    }
+    const t = this.ctx.currentTime;
+    this.rainG.gain.setTargetAtTime(Math.min(0.35, level * 0.32), t, 0.5);
+    if (this.windGain) this.windGain.gain.setTargetAtTime(0.05 + storm * 0.12, t, 1.0);
   }
   // voice lines: voice/<id>.mp3 (or .wav). A missing file fails silently. Returns {duration, level()} or null.
   async line(id, onLevel) {

@@ -97,6 +97,7 @@ export class Undergrowth {
   _pick(x, z, k) {
     const w = this.world, r = hash(x, z, k);
     for (const p of this._near) if ((p.x - x) ** 2 + (p.z - z) ** 2 < p.r * p.r * 0.6) return null;
+    if (w.city && Math.hypot(x - w.city.x, z - w.city.z) < w.city.r0) return null;     // Ironhaven
     if (w.maskAt(x, z, 0) < 0.02 && w.maskAt(x, z, 2) < 0.85) {
       const yb = w.sample(x, z), bk = this._bank(x, z, yb);
       if (bk && r < bk * this.density) { w.biomeWeights(x, z, this._bw); if (this._bw[BIOME.DESERT] < 0.5) return { name: SETS.reed[Math.floor(hash(x, z, k + 7) * 3)], y: Math.max(yb, w.water(x, z) - 0.45), set: 'reed' }; }

@@ -12,6 +12,10 @@ export const SPEAKERS = {
   GUARD:    { name: 'Ashguard',          color: '#d0c0a0', voice: 'male, young adult, low pitch, american accent' },
   VILLAGER: { name: 'Villager',          color: '#c8c8c8', voice: 'male, elderly, moderate pitch, british accent' },
   SEREN:    { name: 'Seren',             color: '#9af7ff', voice: 'female, middle-aged, low pitch, whisper' },
+  TAMSIN:   { name: 'Tamsin Reyes',      color: '#ffb0a0', voice: 'female, young adult, low pitch, irish accent' },
+  BRASK:    { name: 'Foreman Brask',     color: '#c8b48a', voice: 'male, middle-aged, very low pitch, scottish accent' },
+  THORNE:   { name: 'Director Thorne',   color: '#d8c8ff', voice: 'male, elderly, moderate pitch, british accent' },
+  WARDEN:   { name: 'Ironwarden',        color: '#ff9a7a', voice: 'female, young adult, low pitch, american accent' },
 };
 
 export const LINES = {
@@ -71,6 +75,44 @@ export const LINES = {
   c6_corv1:  { who: 'CORVANE', text: 'No! You cannot! This island is mine!', emo: 'desperate, furious, shouting' },
   c6_win:    { who: 'SEREN', text: 'It is done. The stone sleeps, and the island breathes again.', emo: 'peaceful, relieved' },
 
+  // ── Chapter 7: Ironhaven ────────────────────────────────────────
+  c7_seren1: { who: 'SEREN', text: 'Ash still in my teeth, and yet the wind tastes wrong. East, past the hills, the sky is stained. Something there burns the bones of my kind.', emo: 'ancient, uneasy, smelling the air' },
+  c7_rook1:  { who: 'ROOK',  text: 'That is Ironhaven. Ilsa says the smoke never stops. Nobody goes there unless they have to.', emo: 'wary, grim' },
+  c7_seren2: { who: 'SEREN', text: 'Then you will have to. Their guns would shred my wings. Walk their streets for me, rider. Find what feeds those fires.', emo: 'low, commanding, tender underneath' },
+  c7_arrive: { who: 'ROOK',  text: 'Rain, soot and traffic lights. Smells like a forge that never learned to sleep.', emo: 'dry humour, taking it in' },
+  c7_tam1:   { who: 'TAMSIN', text: 'You are the one who rode a dragon over Ashguard. Half this city thinks you are a myth. The other half wants the bounty.', emo: 'guarded, sizing her up' },
+  c7_rook2:  { who: 'ROOK',  text: 'And which half are you?', emo: 'wry, testing' },
+  c7_tam2:   { who: 'TAMSIN', text: 'The half that pours the iron. Tamsin Reyes, Foundry Seven, welding shift. Mara sent word you would come.', emo: 'warmer, a tired smile' },
+  c7_tam3:   { who: 'TAMSIN', text: 'Corvane never ran this island. He kept everyone scared while the Guild dug. Our furnaces do not burn coal, Rook. They burn wyrmcoal.', emo: 'low, urgent, glancing around' },
+  c7_rook3:  { who: 'ROOK',  text: 'Wyrmcoal?', emo: 'uneasy' },
+  c7_tam4:   { who: 'TAMSIN', text: 'Dragon hearts, gone to stone. Three hundred years of them, quarried from under this city. That is why the dragons went quiet. We have been burning them.', emo: 'heavy, ashamed, quiet' },
+  c7_rook4:  { who: 'ROOK',  text: 'Seren is out there waiting for me. She thinks her brood is sleeping.', emo: 'stunned, quiet' },
+  c7_tam5:   { who: 'TAMSIN', text: 'Then bring her proof, not a story. Director Thorne keeps the quarry ledgers in Foundry Seven. The night gate takes a Guild seal, and Foreman Brask carries one on his rounds.', emo: 'decisive, conspiratorial' },
+  c7_brask1: { who: 'BRASK', text: 'Keep walking, sparrow. Guild business only on this avenue.', emo: 'gruff, dismissive' },
+  c7_brask2: { who: 'BRASK', text: 'Forty? Hm. You never saw me, and I never had a seal. Do not get yourself cooked in there.', emo: 'grudging, pocketing coins' },
+  c7_brask3: { who: 'BRASK', text: 'All right, all right! Take it! The Wardens will have your head on a spike for this!', emo: 'scared, angry, shouting' },
+  c7_brask4: { who: 'BRASK', text: 'Hey! My seal! Thief! Wardens, over here!', emo: 'furious, shouting' },
+  c7_rook5:  { who: 'ROOK',  text: 'One Guild seal. Foundry Seven, here I come.', emo: 'pleased, quiet' },
+  c7_gate:   { who: 'ROOK',  text: 'The seal works. Of course the lock trusts a lump of brass more than people.', emo: 'whispering, wry' },
+  c7_rook6:  { who: 'ROOK',  text: 'Quarry ledger. Tonnage, dates... names. They are not numbered stones. Every heart has a name.', emo: 'whispering, horrified' },
+  c7_warden1:{ who: 'WARDEN', text: 'Intruder in Seven! Seal the yard! Shoot on sight!', emo: 'urgent, shouting over an alarm' },
+  c7_thorne1:{ who: 'THORNE', text: 'Citizens of Ironhaven, this is Director Thorne. A thief has stolen from your furnaces. Without the fires your homes go cold and your children go hungry. Find her.', emo: 'calm, persuasive, public address' },
+  c7_rook7:  { who: 'ROOK',  text: 'Get out of the city. Get the ledger to Seren. Do not stop for anything.', emo: 'breathless, driving hard' },
+  c7_tam6:   { who: 'TAMSIN', text: 'You made it out? Good. I read the copy you left on the press. By morning every shift in Ironhaven will know what we have been shovelling into the fires.', emo: 'fierce, relieved, over a crackling line' },
+
+  // ── Chapter 8: Heartfire ────────────────────────────────────────
+  c8_seren1: { who: 'SEREN', text: 'You smell of smoke and grief, rider. Show me.', emo: 'quiet, dreading' },
+  c8_rook1:  { who: 'ROOK',  text: 'I am sorry. They are all in here. Your brood. They have been feeding the furnaces for three hundred years.', emo: 'gentle, heartbroken' },
+  c8_seren2: { who: 'SEREN', text: 'Then tonight Ironhaven learns what a dragon\'s grief looks like.', emo: 'cold fury, very slow' },
+  c8_rook2:  { who: 'ROOK',  text: 'Not the city, Seren. The people there did not choose this. The power station. Bring down the four stacks and the Guild\'s furnaces die with them.', emo: 'pleading, firm' },
+  c8_seren3: { who: 'SEREN', text: 'You ask mercy of me for the children of thieves. Very well, rider. The stacks. Only the stacks.', emo: 'reluctant, regal, controlled' },
+  c8_thorne1:{ who: 'THORNE', text: 'Turn every gun on that lizard! I will not lose this city to a beast and a drowned girl!', emo: 'losing composure, shouting' },
+  c8_stack:  { who: 'SEREN', text: 'One falls. Again.', emo: 'fierce, focused' },
+  c8_thorne2:{ who: 'THORNE', text: 'The furnaces are cooling. Do you understand what you have done? Nothing else burns like they did. Nothing.', emo: 'hollow, defeated, almost a whisper' },
+  c8_tam1:   { who: 'TAMSIN', text: 'There is the sun, Director. Wind on the ridge and water in the falls. We will learn. We were always going to have to.', emo: 'steady, defiant, hopeful' },
+  c8_seren4: { who: 'SEREN', text: 'Listen. Deep beneath the city, one heart still beats. One they never reached. I can hear it calling.', emo: 'awed, hopeful, hushed' },
+  c8_rook3:  { who: 'ROOK',  text: 'Then we go and get it. Together.', emo: 'certain, warm' },
+
   // ── Epilogue ────────────────────────────────────────────────────
   e_ilsa1:   { who: 'ILSA',  text: 'The sea sent us something worth keeping, after all.', emo: 'warm, content' },
   e_jax1:    { who: 'JAX',   text: 'Rematch? Me in the buggy, you on the dragon. Totally fair.', emo: 'cheeky, laughing' },
@@ -85,5 +127,7 @@ export const CHAPTERS = [
   { id: 'c4', title: 'Chapter IV', name: 'The Colossus' },
   { id: 'c5', title: 'Chapter V', name: 'Wyrmsong' },
   { id: 'c6', title: 'Chapter VI', name: 'Skyborne' },
+  { id: 'c7', title: 'Chapter VII', name: 'Ironhaven' },
+  { id: 'c8', title: 'Chapter VIII', name: 'Heartfire' },
   { id: 'epilogue', title: 'Epilogue', name: 'Free Roam' },
 ];

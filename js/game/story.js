@@ -3,7 +3,7 @@
 // Progress is saved per chapter (localStorage, failure-tolerant). ?chapter=c3 jumps to a chapter.
 import * as THREE from 'three';
 import { SPEAKERS, LINES, CHAPTERS } from './script.js';
-import { SITES, TOWNS } from '../world/layout.js';
+import { SITES, TOWNS, CITY } from '../world/layout.js';
 import { beam } from './races.js';
 
 const KEY = 'vaelreach.save.v1';
@@ -76,7 +76,7 @@ export class Story {
   setChapter(id) { this.ch = id; save({ ch: id }); this.g.flags = { ...(this.g.flags || {}), dragon: ORDER.indexOf(id) >= ORDER.indexOf('c6') }; if (this.g.dragon) this.g.dragon.unlocked = this.g.flags.dragon; }
   checkpoint(id) {
     const B = town('brightwater');
-    return { prologue: [SITES.start.x, SITES.start.z], c1: [B.x + 20, B.z + 30], c2: [B.x + 20, B.z + 30], c3: [B.x + 10, B.z + B.r + 30], c4: [SITES.lair.x - 70, SITES.lair.z + 50], c5: [SITES.shrine.x + 12, SITES.shrine.z + 14], c6: [SITES.shrine.x + 12, SITES.shrine.z + 14], epilogue: [SITES.shrine.x + 12, SITES.shrine.z + 14] }[id];
+    return { prologue: [SITES.start.x, SITES.start.z], c1: [B.x + 20, B.z + 30], c2: [B.x + 20, B.z + 30], c3: [B.x + 10, B.z + B.r + 30], c4: [SITES.lair.x - 70, SITES.lair.z + 50], c5: [SITES.shrine.x + 12, SITES.shrine.z + 14], c6: [SITES.shrine.x + 12, SITES.shrine.z + 14], c7: [CITY.x - CITY.half - 160, CITY.z + 20], c8: [CITY.x - CITY.half - 260, CITY.z + 60], epilogue: [SITES.shrine.x + 12, SITES.shrine.z + 14] }[id];
   }
   // ---------- entry ----------
   async begin(teleport) {
@@ -98,10 +98,12 @@ export class Story {
     this.epoch++; this.point(0, 0, false); this.objective(''); this.tick = null;
     for (const p of this.pins) { const i = this.g.hud.markers.indexOf(p); if (i >= 0) this.g.hud.markers.splice(i, 1); } this.pins = [];
     this._hunters?.forEach(h => { h.c.keep = false; h.c.driver = null; }); this._hunters = null;
+    this.usable = null; this.talkHook = null; this.g.weather?.setMode('auto');
   }
   // ---------- hooks from Game ----------
   interact(p) { const u = this.usable; if (u && Math.hypot(p.x - u.x, p.z - u.z) < (u.r || 3)) return { best: u, kind: 'story' }; return null; }
-  use(u) { this.usable = null; u.done = true; }
+  use(u) { if (u.onUse) { u.onUse(); return; } this.usable = null; u.done = true; }
+  talkOptions(n) { return this.talkHook ? this.talkHook(n) : []; }
   onChest(c) { if (c.flute) { c.flute = false; this.flutes = (this.flutes || 0) + 1; const i = this.pins.indexOf(c.pin); if (i >= 0) { this.pins.splice(i, 1); const j = this.g.hud.markers.indexOf(c.pin); if (j >= 0) this.g.hud.markers.splice(j, 1); } } }
   onWanted(level) { this.wantedEvt = level; }
   raceStart(r) { if (this.ch === 'c1' && r.id === 'canyon') { r.laps = 3; this.raceOn = r; } }
@@ -312,6 +314,149 @@ export class Story {
     await this.until(() => { if (!saidCorv && boss.hp < boss.maxHp * 0.5) { saidCorv = true; this.say('c6_corv1'); } return boss.dead; });
     this.tick = null; g.state.wanted = 0; g.scene.remove(heart);
     await this.wait(2); await this.say('c6_win');
+    return 'c7';
+  }
+  // pursuit cars with gunmen (shared by the Ironhaven escape)
+  _hunt(models, onFirst) {
+    const g = this.g; let first = false;
+    const spawn = (k) => {
+      const p = g.player.position, back = g.car ? g.car.yaw + Math.PI : g.cam.yaw;
+      const x = p.x + Math.sin(back) * 110 + k * 8, z = p.z + Math.cos(back) * 110;
+      const c = g.vehicles.spawn(models[k % models.length], new THREE.Vector3(x, g.world.sample(x, z), z), back + Math.PI, { keep: true, owner: 'hunters' });
+      c.driver = 'hunter'; c.hp = 160; return { c, shotT: 1 + k, stuck: 0 };
+    };
+    this._hunters = [spawn(0), spawn(1)];
+    return (dt) => {
+      const p = g.player.position;
+      for (const H of this._hunters || []) {
+        const c = H.c; if (c.hp <= 0) { c.driver = null; continue; }
+        const dx = p.x - c.pos.x, dz = p.z - c.pos.z, d = Math.hypot(dx, dz);
+        if (d > 320) { g.vehicles.despawn(c); Object.assign(H, spawn(this._hunters.indexOf(H))); continue; }
+        const fx = c.fwd.x, fz = c.fwd.z, rx = -fz, rz = fx;
+        const lat = (dx * rx + dz * rz) / Math.max(1, d), ahead = (dx * fx + dz * fz) / Math.max(1, d);
+        c.ctl.s = THREE.MathUtils.clamp(lat * 2.2, -1, 1); c.ctl.f = d > 18 ? 1 : 0.2; c.ctl.b = d < 10 && c.speed > 6 ? 1 : 0; c.ctl.h = 0;
+        if (ahead < -0.2 && d > 15) c.ctl.s = lat >= 0 ? 1 : -1;
+        if (c.speed < 1 && c.ctl.f > 0.5) { H.stuck += dt; if (H.stuck > 3) { c.ctl.f = -1; c.ctl.s *= -1; if (H.stuck > 5) H.stuck = 0; } } else H.stuck = 0;
+        H.shotT -= dt;
+        if (d < 55 && H.shotT <= 0 && g.lineOfSight(c.pos, p)) { H.shotT = 0.7 + Math.random() * 0.8; g.hunterShoot(c.pos, d); if (!first) { first = true; onFirst?.(); } }
+      }
+    };
+  }
+  _endHunt() { for (const H of this._hunters || []) { H.c.driver = null; H.c.keep = false; } this._hunters = null; }
+  async _c7() {
+    this.chapterCard('c7'); const g = this.g, W = g.world, C = CITY;
+    g.weather?.setMode('rain');
+    await this.lines('c7_seren1', 'c7_rook1', 'c7_seren2');
+    // into the city: on foot or by car (Seren will not fly over the guns)
+    const gate = C.gates.ironhaven;
+    this.objective('Get to Ironhaven · Seren will not fly over the city\'s guns'); this.point(gate.x, gate.z);
+    let warned = false;
+    await this.until(() => {
+      const p = g.player.position, d = Math.hypot(p.x - C.x, p.z - C.z);
+      if (g.dragon?.state === 'ridden' && d < C.half + 260 && !warned) { warned = true; this.objective('Land outside the city and go in on foot or by car'); }
+      return d < C.half + 20 && g.dragon?.state !== 'ridden';
+    });
+    this.point(0, 0, false); await this.say('c7_arrive');
+    // Tamsin at the anvil monument in the Guild Hall square
+    const plaza = W.city.blocks.find(b => b.type === 'plaza'), tx = (plaza.x0 + plaza.x1) / 2 + 5, tz = (plaza.z0 + plaza.z1) / 2 + 14;
+    this.npc('tamsin', 'TAMSIN', 'rook', { tint: 0x5a3a2a, hair: 0x8a2a1a, skin: 0xe0b89a }, tx, tz, Math.PI);
+    await this.goTo('Meet Tamsin Reyes by the anvil monument, Guild Hall square', tx, tz, 5);
+    await this.lines('c7_tam1', 'c7_rook2', 'c7_tam2', 'c7_tam3', 'c7_rook3', 'c7_tam4', 'c7_rook4', 'c7_tam5');
+    // Foreman Brask walks his rounds on the avenue sidewalks
+    const y = W.city.y + 0.17, a = C.avenue + 1.7, route = [[C.x - a, C.z - 150], [C.x - a, C.z + 150], [C.x + a, C.z + 150], [C.x + a, C.z - 150]];
+    const B = this.npc('brask', 'BRASK', 'johnny', { tint: 0x3a2e24, hair: 0x2a2a2a, scale: 1.06 }, route[0][0], route[0][1], 0);
+    let leg = 0, tt = 0, sealed = false;
+    const pin = { x: route[0][0], z: route[0][1], color: '#ffd23a', size: 5, edge: true }; this.pins.push(pin); g.hud.markers.push(pin);
+    const brask = { x: 0, z: 0, r: 2.6, label: 'Talk to Foreman Brask', pos: B.h.root.position, male: true, job: 'clerk' };
+    const giveSeal = (how) => { sealed = true; this.usable = null; const i = g.hud.markers.indexOf(pin); if (i >= 0) g.hud.markers.splice(i, 1); g.hud.toast('Guild seal acquired'); this.sealHow = how; };
+    brask.onUse = () => g.dialog.show({ name: 'Foreman Brask', role: 'Guild foreman', color: '#c8b48a', text: 'Keep walking, sparrow. Guild business only on this avenue.', options: [
+      { label: 'Forty gold says you lost your seal today.', disabled: g.state.gold < 40, note: g.state.gold < 40 ? 'not enough gold' : '40 gold', run: () => { g.state.gold -= 40; g.audio.play('coins', B.h.root.position, 0.5); giveSeal('bribe'); this.say('c7_brask2'); return null; } },
+      { label: 'Hand it over, or you will not see your next shift.', note: 'threaten', run: () => { giveSeal('threat'); this.say('c7_brask3'); g.raiseWanted(1, 'Brask is calling the Wardens'); return null; } },
+      { label: 'Never mind.', run: () => null },
+    ] });
+    this.usable = brask;
+    this.tick = (dt) => {
+      const h = B.h, p0 = route[leg], p1 = route[(leg + 1) % 4], L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+      const talking = g.dialog.isOpen && g.talkingTo === brask;
+      if (!sealed || Math.hypot(g.player.position.x - h.root.position.x, g.player.position.z - h.root.position.z) > 3) {
+        if (!talking) { tt += dt * 1.3 / L; if (tt >= 1) { tt = 0; leg = (leg + 1) % 4; } }
+      }
+      const x = p0[0] + (p1[0] - p0[0]) * tt, z = p0[1] + (p1[1] - p0[1]) * tt;
+      h.root.position.set(x, y, z); if (!talking) h.root.rotation.y = Math.atan2(p1[0] - p0[0], p1[1] - p0[1]);
+      h.play(talking ? 'talk' : 'walk', 0.3);
+      brask.x = x; brask.z = z; pin.x = x; pin.z = z;
+      if (!sealed && g.dialog.isOpen) g.talkingTo = brask;
+      // a crouched approach from behind lifts the seal without a word
+      const P = g.player, dx = P.position.x - x, dz = P.position.z - z, behind = Math.sin(h.root.rotation.y) * dx + Math.cos(h.root.rotation.y) * dz < -0.2;
+      brask.label = P.crouch && behind ? 'Lift the Guild seal' : 'Talk to Foreman Brask';
+      if (P.crouch && behind) brask.onUseSneak = true; else brask.onUseSneak = false;
+    };
+    const talk = brask.onUse;
+    brask.onUse = () => {
+      if (brask.onUseSneak) { if (Math.random() < 0.8) { giveSeal('stealth'); g.audio.play('coins', B.h.root.position, 0.3); } else { giveSeal('caught'); this.say('c7_brask4'); g.raiseWanted(2, 'Brask saw you'); } return; }
+      g.talkingTo = { pos: B.h.root.position, dead: false, state: 'chat' }; talk();
+    };
+    this.objective('Get Foreman Brask\'s Guild seal · talk to him (E), or crouch (X) and lift it from behind');
+    await this.until(() => sealed);
+    await this.wait(1.2); await this.say('c7_rook5');
+    this.tick = null; const bh = B.h;
+    setTimeout(() => { if (this.npcs.brask?.h === bh) this.dropNpc('brask'); }, 20000);
+    // the night gate of Foundry Seven
+    const F = W.city.blocks.find(b => b.i === 5 && b.j === 2) || W.city.blocks.find(b => b.type === 'foundry');
+    const gx = F.x0 + 26, gz = F.z0 - 1.4;
+    this.usable = { x: gx, z: gz, r: 3, label: 'Open the night gate with the Guild seal' };
+    this.objective('Get into Foundry Seven through the night gate'); this.point(gx, gz);
+    await this.until(() => this.usable?.done || !this.usable); this.point(0, 0, false);
+    g.player.human.oneShot('interact', { fade: 0.1 }); g.audio.play('door', { x: gx, y: W.city.y, z: gz });
+    await this.say('c7_gate');
+    // the ledger: a lockbox in the yard
+    const cx = F.x0 + 35.5, cz = F.z0 + 6.5, box = { x: cx, y: W.city.y + 0.17, z: cz, yaw: Math.PI, town: 'story', open: false, loot: 0, ledger: true };
+    g.towns.chests.push(box); g.towns.rebuildDynamic?.();
+    const lp = { x: cx, z: cz, color: '#ff8ab0', size: 5, edge: true }; this.pins.push(lp); g.hud.markers.push(lp);
+    this.objective('Find the quarry ledger in the foundry yard');
+    await this.until(() => box.open);
+    const li = g.hud.markers.indexOf(lp); if (li >= 0) g.hud.markers.splice(li, 1);
+    await this.say('c7_rook6');
+    // alarm
+    g.audio.play('alert', null, 1); this.say('c7_warden1');
+    g.raiseWanted(3, 'The Ironwardens are hunting you!');
+    this.tick = this._hunt(['w201', 'rs5', 'bmw_m3'], () => this.say('c7_rook7'));
+    await this.wait(4); await this.say('c7_thorne1');
+    this.objective('Escape Ironhaven with the ledger · get well clear of the city');
+    const out = CITY.gates.ironhaven; this.point(out.x - 260, out.z);
+    await this.until(() => Math.hypot(g.player.position.x - C.x, g.player.position.z - C.z) > C.half + 330 || this.restartLater);
+    if (this.restartLater) { this.restartLater = false; this._endHunt(); this.cleanup(); return 'c7'; }
+    this.tick = null; this._endHunt(); this.point(0, 0, false); g.state.wanted = 0;
+    this.dropNpc('tamsin');
+    await this.wait(2); await this.say('c7_tam6');
+    return 'c8';
+  }
+  async _c8() {
+    this.chapterCard('c8'); const g = this.g, C = CITY;
+    g.weather?.setMode('storm');
+    this.objective('Whistle for Seren (G) and show her the ledger');
+    await this.until(() => g.dragon && (g.dragon.state === 'waiting' || g.dragon.state === 'ridden'));
+    await this.lines('c8_seren1', 'c8_rook1', 'c8_seren2', 'c8_rook2', 'c8_seren3');
+    if (g.dragon.state !== 'ridden') { this.objective('Climb onto Seren (E)'); await this.until(() => g.dragon.state === 'ridden'); }
+    const D = g.dragon, city = g.city, stacks = (city?.stacks || []).slice(0, 4);
+    let burnt = 0, warned = false;
+    const fires = [];
+    for (const s of stacks) {
+      const pin = { x: s.x, z: s.z, color: '#ff6a3a', size: 6, edge: true }; this.pins.push(pin); g.hud.markers.push(pin);
+      const t = { pos: new THREE.Vector3(s.x, s.y - 4, s.z), hp: 70, done: false, pin };
+      t.onBurn = () => { burnt++; const i = g.hud.markers.indexOf(pin); if (i >= 0) g.hud.markers.splice(i, 1); city.killSmoke?.(s.i); fires.push(t.pos); g.audio.play('roar', t.pos, 1); g.hud.toast('Stack down!'); if (burnt < 4) this.say('c8_stack'); };
+      D.burnables.push(t);
+    }
+    this.tick = () => {
+      for (const p of fires) if (Math.random() < 0.6) D.flames.emit(p.clone().add(new THREE.Vector3((Math.random() - 0.5) * 6, Math.random() * 4, (Math.random() - 0.5) * 6)), new THREE.Vector3((Math.random() - 0.5) * 3, 7 + Math.random() * 6, (Math.random() - 0.5) * 3), 1.6 + Math.random());
+      if (!warned && D.pos.distanceTo(new THREE.Vector3(C.x, D.pos.y, C.z)) < C.half + 300) { warned = true; this.say('c8_thorne1'); g.raiseWanted(3); }
+    };
+    for (;;) { this.objective(`Bring down the power station stacks (${burnt}/4) · breathe fire on their tops`); const b = burnt; await this.until(() => burnt > b); if (burnt >= 4) break; }
+    city?.blackout?.();
+    g.state.wanted = 0;
+    await this.wait(2.5);
+    await this.lines('c8_thorne2', 'c8_tam1', 'c8_seren4', 'c8_rook3');
+    this.tick = null; g.weather?.setMode('auto');
     return 'epilogue';
   }
   async _epilogue() {

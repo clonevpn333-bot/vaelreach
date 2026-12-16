@@ -5,7 +5,7 @@
 //     rivers are carved at full resolution and waterfalls detected where they leave cliffs.
 //  4. Roads between towns by A* (slope + water cost), with bridges where they cross rivers.
 //  5. Terrain3D-style control map (base/overlay/blend per cell) from region, slope, height and wetness.
-import { WORLD, SEA, TEX, BIOME, BIOMES, TOWNS, SITES, TRACK_CTRL, GORGE_CTRL, HIGHWAYS } from './layout.js';
+import { WORLD, SEA, TEX, BIOME, BIOMES, TOWNS, SITES, TRACK_CTRL, GORGE_CTRL, HIGHWAYS, CITY } from './layout.js';
 import { macroBand, detailBand, makeNoise, erodeMacro } from './basegen.js';
 import { hydrology, chaikin, astar } from './hydro.js';
 
@@ -417,8 +417,11 @@ export class World {
       const slope = Math.abs(ht[b] - ht[a]) / (cell * len);
       return len * (1 + slope * slope * 260 + (slope > 0.35 ? 60 : 0)) + (wet[b] === 1 ? 30 : 0);
     };
+    // Ironhaven's street grid first; the city joins the network through its gates
+    this._cityGrid();
+    const gate = (id) => ({ id, x: CITY.gates[id].x, z: CITY.gates[id].z, r: 1, kind: 'gate' });
     // connect towns: minimum spanning tree + a few extra links
-    const nodes = [...this.towns, { id: 'start', x: SITES.start.x, z: SITES.start.z, kind: 'beach' }];
+    const nodes = [...this.towns.map(t => t.city ? gate(t.id) : t), { id: 'start', x: SITES.start.x, z: SITES.start.z, kind: 'beach' }];
     const edges = [];
     const inTree = new Set([0]);
     while (inTree.size < nodes.length) {
@@ -451,7 +454,7 @@ export class World {
       return len * (1 + slope * slope * 900 + (slope > 0.2 ? 120 : 0)) + (wet[b] === 1 ? 70 : 0);
     };
     for (const [ia, ib] of HIGHWAYS) {
-      const A = nodes.find(n => n.id === ia), B = nodes.find(n => n.id === ib); if (!A || !B) continue;
+      const A = nodes.find(n => n.id === ia) || (CITY.gates[ia] && gate(ia)), B = nodes.find(n => n.id === ib) || (CITY.gates[ib] && gate(ib)); if (!A || !B) continue;
       const goal = id(B.x, B.z), gx = goal % RG, gz = (goal / RG) | 0;
       const path = astar(RG, id(A.x, A.z), goal, hcost, (n) => Math.hypot((n % RG) - gx, ((n / RG) | 0) - gz));
       if (!path) continue;
@@ -476,6 +479,16 @@ export class World {
       route.parts.push(this._carveRoad(...cut(i0, i1), 7.5, A.id, B.id, 'highway'));
       route.parts.push(this._carveRoad(...cut(i1, rs.length - 1), 3.6, A.id, B.id, 'street'));
       this.highways.push(route);
+    }
+  }
+  // grid streets, one road per block edge (node to node), so traffic sees every intersection as a junction
+  _cityGrid() {
+    const C = CITY, B = C.block, N = C.n, mid = N / 2, x0 = C.x - C.half, z0 = C.z - C.half;
+    const t = this.towns.find(q => q.id === C.id); this.city = { ...C, y: t ? t.y : this.sample(C.x, C.z), r0: t ? t.r : 285 };
+    const y = this.city.y + 0.05, seg = (a, b, hw) => { const rs = this._resample([a, b], 4); this._carveRoad(rs, rs.map(() => y), hw, C.id, C.id, 'city'); };
+    for (let j = 0; j <= N; j++) for (let i = 0; i < N; i++) {
+      seg([x0 + i * B, z0 + j * B], [x0 + (i + 1) * B, z0 + j * B], j === mid ? C.avenue : C.street);
+      seg([x0 + j * B, z0 + i * B], [x0 + j * B, z0 + (i + 1) * B], j === mid ? C.avenue : C.street);
     }
   }
   _resample(pts, step) {

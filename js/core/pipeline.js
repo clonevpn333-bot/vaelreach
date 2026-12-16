@@ -233,7 +233,7 @@ export class PostFX {
   render(dt) {
     const c = this.camera, u = this.fog.uniforms;
     u.get('uInvProj').value.copy(c.projectionMatrixInverse); u.get('uCamWorld').value.copy(c.matrixWorld); u.get('uCamPos').value.copy(c.position);
-    this.grade.uniforms.get('uExposure').value = this.exposure;
+    this.grade.uniforms.get('uExposure').value = this.exposure * (1 + (this.flashBoost || 0));
     const su = this.speedFx.uniforms; su.get('uAmount').value = this.speed || 0; su.get('uHurt').value = this.hurt || 0; su.get('uTime').value += dt;
     this.speedPass.enabled = (this.speed || 0) > 0.01 || (this.hurt || 0) > 0.01;
     this.grade.uniforms.get('uFlash').value = this.flash || 0; if (this.flash) this.flash = Math.max(0, this.flash - dt * 4);

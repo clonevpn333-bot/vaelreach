@@ -21,7 +21,8 @@ Multiplayer (Explore together) is peer-to-peer: players connect directly over We
 | WASD | Move / drive |
 | Mouse | Look |
 | Left click | Shoot |
-| E | Use, enter or steal a car |
+| E | Use, talk to people, enter or steal a car |
+| Y | Cycle weather (auto, clear, rain, storm) |
 | G | Call Seren the dragon |
 | T | Chat (multiplayer) |
 | M | Map |
@@ -31,8 +32,9 @@ Multiplayer (Explore together) is peer-to-peer: players connect directly over We
 
 - `index.html`, `css/`: page, HUD and title screen
 - `js/main.js`: boot, loading and the game loop
-- `js/world/`: terrain, rivers and roads, towns, forests (with baked tree impostors), forts and shrines
-- `js/game/`: player, cars, traffic, dragon, monsters, bandits, races, story director (`story.js`) and dialogue (`script.js`)
+- `js/world/`: terrain, rivers and roads, towns, forests (with baked tree impostors), forts and shrines, and the industrial city of Ironhaven (`city.js`: street grid, 3D facades, signals, power station)
+- `js/core/weather.js`, `js/core/mirror.js`: rain, storms and lightning; planar reflections on wet city streets
+- `js/game/`: player, cars, traffic (with signalled city junctions), city pedestrians (`citylife.js`), conversations (`talk.js`), dragon, monsters, bandits, races, story director (`story.js`) and dialogue (`script.js`)
 - `js/net/multi.js`: serverless multiplayer
 - `lib/`: vendored three.js, postprocessing, N8AO, Jolt, Recast and Effekseer builds
 - `models/`, `assets/`: 3D models, textures and sky

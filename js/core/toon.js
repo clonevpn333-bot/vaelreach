@@ -52,6 +52,47 @@ export function installToon() {
   }
 #endif
 `;
+  // Rain wetness on every PBR material. The weather drives it through scene.fog (a FogExp2 whose built-in fog is
+  // disabled below): fogDensity = wetness 0..1, fogColor = (time, puddles 0..1, rain 0..1). Up-facing surfaces get
+  // darker and glossier, flat ground collects puddles with rain ripples. Skinned characters only darken a little.
+  C.fog_fragment = '';
+  C.lights_physical_fragment = `
+#if defined( USE_FOG ) && defined( FOG_EXP2 )
+  if (fogDensity > 0.003) {
+    float wet = fogDensity;
+    vec3 upV = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+    float up = clamp(dot(normal, upV), 0.0, 1.0);
+    vec3 wpos = cameraPosition + transpose(mat3(viewMatrix)) * (-vViewPosition);
+    #ifdef USE_SKINNING
+      float w = wet * 0.4;
+    #else
+      float w = wet * (0.3 + 0.7 * smoothstep(0.25, 0.85, up));
+    #endif
+    diffuseColor.rgb *= 1.0 - 0.42 * w * smoothstep(0.25, 0.9, roughnessFactor);
+    roughnessFactor = mix(roughnessFactor, 0.16, w * 0.8);
+    #ifndef USE_SKINNING
+    vec2 pq = wpos.xz * 0.21;
+    vec2 pi = floor(pq), pf = fract(pq); pf = pf * pf * (3.0 - 2.0 * pf);
+    float h00 = fract(sin(dot(pi, vec2(127.1, 311.7))) * 43758.5), h10 = fract(sin(dot(pi + vec2(1, 0), vec2(127.1, 311.7))) * 43758.5);
+    float h01 = fract(sin(dot(pi + vec2(0, 1), vec2(127.1, 311.7))) * 43758.5), h11 = fract(sin(dot(pi + vec2(1, 1), vec2(127.1, 311.7))) * 43758.5);
+    float pn = mix(mix(h00, h10, pf.x), mix(h01, h11, pf.x), pf.y);
+    float puddle = smoothstep(0.92, 0.985, up) * smoothstep(0.62 - 0.22 * fogColor.g, 0.7 - 0.22 * fogColor.g, pn) * fogColor.g;
+    if (puddle > 0.001) {
+      // rain ripples: a ring per 0.6 m cell, each with its own phase
+      vec2 rc = wpos.xz / 0.6, ri = floor(rc), rf = fract(rc) - 0.5;
+      float ph = fract(sin(dot(ri, vec2(41.3, 289.1))) * 9137.7);
+      float age = fract(fogColor.r * 1.3 + ph);
+      vec2 o = rf - (vec2(fract(ph * 7.1), fract(ph * 13.7)) - 0.5) * 0.4; float rr = length(o);
+      float ring = sin(clamp((rr - age * 0.45) * 40.0, -3.1416, 3.1416)) * (1.0 - age) * step(abs(rr - age * 0.45), 0.08) * fogColor.b;
+      vec3 rippleN = normalize(upV + (viewMatrix * vec4(o.x / max(rr, 1e-3) * ring * 0.35, 0.0, o.y / max(rr, 1e-3) * ring * 0.35, 0.0)).xyz);
+      normal = normalize(mix(normal, rippleN, puddle));
+      diffuseColor.rgb *= 1.0 - 0.35 * puddle;
+      roughnessFactor = mix(roughnessFactor, 0.03, puddle);
+    }
+    #endif
+  }
+#endif
+` + C.lights_physical_fragment;
   // never let a NaN/Inf or a runaway highlight reach bloom (shows up as white sparkles in foliage)
   C.opaque_fragment = `outgoingLight = (any(isnan(outgoingLight)) || any(isinf(outgoingLight))) ? vec3(0.0) : clamp(outgoingLight, 0.0, 64.0);\n` + C.opaque_fragment;
   if (!C.lights_physical_pars_fragment.includes('toonRamp( dot')) console.warn('toon: diffuse patch did not apply');

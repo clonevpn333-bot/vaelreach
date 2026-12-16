@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { init as initRecast, NavMeshQuery, Crowd } from '../../lib/recast/core.mjs';
 import { generateSoloNavMesh } from '../../lib/recast/generators.mjs';
+import { CityLife } from './citylife.js';
 
 let recastReady = null;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -98,6 +99,7 @@ class TownLife {
   }
   _villager(n, dt, alarm, dP, pp) {
     const a = n.agent, t = this.town;
+    if (n.state === 'chat' && !alarm) { n.talk = true; a.resetMoveTarget(); n.yaw = lerpAngle(n.yaw, Math.atan2(pp.x - n.pos.x, pp.z - n.pos.z), Math.min(1, dt * 5)); return; }
     if (alarm && n.state !== 'flee' && (dP < 35 || n.alerted)) {
       n.state = 'flee'; n.wait = 0; n.talk = false; a.updateParameters({ maxSpeed: 4.6, maxAcceleration: 12 });
       if (n.shout <= 0 && dP < 30) { n.shout = 6 + Math.random() * 6; this.sys.shout(n, ['Thief!', 'Guards! Guards!', 'Help! Someone stop her!', 'Run!'][Math.floor(Math.random() * 4)]); }
@@ -168,6 +170,7 @@ export class NPCSystem {
     const pp = this.playerPos();
     for (const t of this.world.towns) {
       const d = Math.hypot(pp.x - t.x, pp.z - t.z), has = this.lives.has(t.id);
+      if (!has && t.city && d < t.r + 220) { this.lives.set(t.id, new CityLife(this, t, this.traffic?.())); continue; }
       if (!has && d < t.r + 220 && !this.pending) {
         // build one navmesh per frame at most (the heavy step)
         const col = this.towns.colliders.find(c => c.id === t.id);

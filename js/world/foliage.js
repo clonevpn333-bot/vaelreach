@@ -180,7 +180,7 @@ export class Foliage {
   // Far LOD: replace the cone stand-ins with camera-facing impostors baked from the real LOD0 trees.
   // 8 azimuth views per kind -> albedo atlas + view-space normal atlas, so the sun still shades them.
   bakeImpostors(renderer) {
-    const hi = this.preset.treeDensity >= 1, FW = hi ? 192 : 128, FH = FW * 2, NF = 8;
+    const hi = this.preset.treeDensity >= 1, FW = this.preset.impostor || (hi ? 192 : 128), FH = FW * 2, NF = 8;
     const kinds = [KIND.PINE, KIND.FIR, KIND.OAK, KIND.BIRCH, KIND.DEAD];
     const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
     const prevRT = renderer.getRenderTarget(), prevCol = renderer.getClearColor(new THREE.Color()), prevA = renderer.getClearAlpha();
@@ -278,6 +278,7 @@ export class Foliage {
       const fine = det.GetNoise(x * 0.6, z * 0.6) * 0.5 + 0.5;
       const wet = w.maskAt(x, z, 1);
       let townNear = 0;
+      if (towns.some(t => t.city && Math.hypot(x - t.x, z - t.z) < t.r)) continue;
       for (const t of towns) { const dd = Math.hypot(x - t.x, z - t.z); if (dd < t.r * 1.1) townNear = Math.max(townNear, 1 - dd / (t.r * 1.1)); }
       const flat = nrm.y;
       const p = new Float32Array(NK);
@@ -308,6 +309,23 @@ export class Foliage {
     }
     this.chunks = lists.map(l => l.map(a => new Float32Array(a)));
     this.total = this.chunks.reduce((s, ch) => s + ch.reduce((a, b) => a + b.length / STRIDE, 0), 0);
+  }
+  // add hand-placed instances (city street trees) after placement; grows the instanced meshes of that kind
+  addStatic(kind, pts, s0 = 0.55, s1 = 0.75) {
+    if (!pts.length) return;
+    const R = rng(777), add = this.chunks.map(() => []);
+    for (const [x, y, z] of pts) {
+      const ci = Math.min(this.NC - 1, Math.floor((z + W.half) / this.CH)) * this.NC + Math.min(this.NC - 1, Math.floor((x + W.half) / this.CH));
+      add[ci].push(x, y - 0.1, z, R() * Math.PI * 2, s0 + R() * (s1 - s0));
+    }
+    add.forEach((a, ci) => { if (a.length) { const old = this.chunks[ci][kind], n = new Float32Array(old.length + a.length); n.set(old); n.set(a, old.length); this.chunks[ci][kind] = n; } });
+    for (let l = 0; l < 3; l++) {
+      const o = this.meshes[kind][l], m = new THREE.InstancedMesh(o.geometry, o.material, o.instanceMatrix.count + pts.length);
+      m.count = 0; m.frustumCulled = false; m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow;
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      this.group.remove(o); o.dispose(); this.group.add(m); this.meshes[kind][l] = m;
+    }
+    this._last.set(1e9, 0, 0);
   }
   // iterate instances within r of (x, z) (for colliders)
   // remove trees/bushes/rocks from a circle (points of interest built after placement)
@@ -376,7 +394,7 @@ function foliageMap(world) {
     for (let k = 0; k < 6; k++) { for (let j = 0; j < 3; j++) col[j] += COL[k][j] * bw[k]; dens += DENS[k] * bw[k]; }
     dens *= smooth(0.72, 0.88, nrm.y) * smooth(250, 200, y) * smooth(2.0, 4.0, y);
     dens *= 1 - world.maskAt(x, z, 0) * 0.95;               // roads
-    for (const t of world.towns) { const d = Math.hypot(x - t.x, z - t.z); if (d < t.r) dens *= 0.35 + 0.65 * smooth(t.r * 0.3, t.r, d); }
+    for (const t of world.towns) { const d = Math.hypot(x - t.x, z - t.z); if (t.city && d < t.r) dens = 0; else if (d < t.r) dens *= 0.35 + 0.65 * smooth(t.r * 0.3, t.r, d); }
     dens *= 1 - Math.min(1, world.maskAt(x, z, 2) * 0.7);   // town centres
     if (world.water(x, z) > y - 0.2) dens = 0;
     const i = (r * N + c) * 4;
@@ -422,6 +440,7 @@ export class Grass {
       uCam: { value: new THREE.Vector3() }, uSnap: { value: new THREE.Vector2() }, uN: { value: n }, uSpacing: { value: this.spacing },
       uRadius: { value: this.radius }, uRes: { value: W.res }, uCell: { value: W.cell }, uHalf: { value: W.half }, uSize: { value: W.size },
       uPush: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] },
+      uKill: { value: new THREE.Vector4(world.city ? world.city.x : 1e9, world.city ? world.city.z : 1e9, world.city ? world.city.half + 25 : 0, 0) },
       uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunColor: { value: new THREE.Color(1, 1, 1) }, uSky: { value: new THREE.Color(0.5, 0.6, 0.8) },
     };
     this.material = new THREE.ShaderMaterial({
@@ -437,7 +456,7 @@ float growAt(vec2 wxz){
   float c = growC(texelFetch(uControl, i + ivec2(0, 1), 0).r), d = growC(texelFetch(uControl, i + ivec2(1, 1), 0).r);
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
-uniform vec3 uCam; uniform vec2 uSnap; uniform vec4 uPush[4];
+uniform vec3 uCam; uniform vec2 uSnap; uniform vec4 uPush[4]; uniform vec4 uKill;
 varying vec3 vCol; varying float vT; varying vec3 vN; varying vec4 vTraits; varying vec2 vUv; varying vec3 vWP; varying float vFar;
 float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float th(vec2 wxz){
@@ -456,6 +475,7 @@ void main(){
   float fade = 1.0 - smoothstep(uRadius * 0.6, uRadius, dist);
   float dens = mix(0.55, 1.0, fol.a) * smoothstep(0.6, 0.92, growAt(xz)) * step(0.02, fol.a);
   float keep = step(r3, clamp(dens * 1.4, 0.0, 1.0));
+  keep *= 1.0 - step(max(abs(xz.x - uKill.x), abs(xz.y - uKill.y)), uKill.z); // no grass in Ironhaven
   // GrassSimulation-style traits: maturity, colour seed, misc seed, regional patch value
   float regional = sin(xz.x * 0.031 + sin(xz.y * 0.017) * 2.0) * 0.5 + sin(xz.y * 0.027 - xz.x * 0.011) * 0.5;
   float maturity = clamp(r4 * 0.8 + regional * 0.25 + 0.1, 0.0, 1.0);

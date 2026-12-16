@@ -29,10 +29,17 @@ export const TOWNS = [
   { id: 'reedmoor', name: 'Reedmoor', kind: 'hamlet', x: -420, z: 1080, r: 50, houses: 6 },
   { id: 'pinegate', name: 'Pinegate', kind: 'hamlet', x: -300, z: -300, r: 50, houses: 7 },
   { id: 'highwatch', name: 'Highwatch', kind: 'hamlet', x: 720, z: -720, r: 45, houses: 5 },
+  { id: 'ironhaven', name: 'Ironhaven', kind: 'industrial', x: 1080, z: 700, r: 285, houses: 0, city: true },
 ];
 
+// Ironhaven: a gridded industrial city. Grid lines every BLOCK metres, N blocks across; the centre lines are avenues.
+// Gates are where the outside roads join the grid (west: country road, north: Ashguard highway, south: Saltmere highway).
+export const CITY = { id: 'ironhaven', x: 1080, z: 700, block: 64, n: 6, avenue: 7.5, street: 5.5, walk: 3.4 };
+CITY.half = CITY.block * CITY.n / 2;
+CITY.gates = { ironhaven: { x: CITY.x - CITY.half, z: CITY.z }, ironhaven_n: { x: CITY.x, z: CITY.z - CITY.half }, ironhaven_s: { x: CITY.x, z: CITY.z + CITY.half } };
+
 // Four-lane highways between the big towns (a loop through the south and east, spurs west)
-export const HIGHWAYS = [['saltmere', 'brightwater'], ['brightwater', 'ashguard'], ['ashguard', 'saltmere'], ['brightwater', 'dustgate'], ['brightwater', 'hollowmere']];
+export const HIGHWAYS = [['saltmere', 'brightwater'], ['brightwater', 'ashguard'], ['ashguard', 'ironhaven_n'], ['ironhaven_s', 'saltmere'], ['brightwater', 'dustgate'], ['brightwater', 'hollowmere']];
 
 export const SITES = {
   start: { x: 150, z: 1885 },            // Rook washes ashore (south beach)

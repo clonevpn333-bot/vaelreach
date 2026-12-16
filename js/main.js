@@ -1,4 +1,5 @@
 // Dev boot: world + terrain + sky + post (replaced by the full game boot later)
+import { Mirror } from './core/mirror.js';
 import * as THREE from 'three';
 import { installToon } from './core/toon.js';
 import { PRESETS, detectPreset } from './core/quality.js';
@@ -8,7 +9,7 @@ import { loadTerrainTextures } from './world/terraintex.js';
 import { Terrain } from './world/terrain.js';
 import { Sky, Sun, PostFX } from './core/pipeline.js';
 import { Water } from './world/water.js';
-import { Foliage } from './world/foliage.js';
+import { Foliage, KIND } from './world/foliage.js';
 import { Physics } from './game/physics.js';
 import { Towns } from './world/towns.js';
 import { TownKit } from './world/townkit.js';
@@ -26,6 +27,8 @@ import { Game } from './game/game.js';
 import { Audio } from './core/audio.js';
 import { Vehicles, CAR_NAMES } from './game/vehicles.js';
 import { rng } from './core/geo.js';
+import { Weather } from './core/weather.js';
+import { City } from './world/city.js';
 
 const canvas = document.getElementById('c');
 // Published build: 3D models live as uploaded assets; map their source paths to the served urls.
@@ -41,6 +44,7 @@ const log = (...a) => { console.log(...a); try { _steps++; const m = { world: 'C
   const bar = document.getElementById('tt-prog'); if (bar) bar.style.width = Math.min(96, 6 + _steps * 8) + '%'; if (m) document.getElementById('tt-msg').textContent = m; } catch (e) { /* title gone */ } };
 
 const presetName = detectPreset(renderer); const P = PRESETS[presetName]; log('preset', presetName);
+if (P.ultra) renderer.setPixelRatio(Math.min(devicePixelRatio || 1, P.pixelRatio));
 configureWorld(presetName);
 const t0 = performance.now();
 const world = new World(7);
@@ -72,11 +76,13 @@ const t4 = performance.now(); const kit = await TownKit.load(gltfLoader, ['cotta
 const propKit = await TownKit.load(gltfLoader, ['wooden_barrels_01_a', 'wooden_barrels_01_b', 'wooden_bucket_01', 'wooden_crate_01', 'wooden_crate_02', 'wooden_lantern_01',
   'painted_wooden_bench', 'planter_box_01', 'wine_barrel_01', 'wicker_basket_01', 'wooden_picnic_table', 'stall_food', 'stall_1', 'stall_3', 'stall_4', 'well_wood', 'lamp_post', 'stone_fire_pit'].map(n => 'props/' + n), 'models/', { lod: false, farCull: presetName === 'low' ? 70 : 140 });
 const towns = new Towns(ctx, world, { ...P, name: P.name }, kit, propKit); window.__dbg.towns = towns;
+const city = new City(ctx, world, towns, { ...P, name: presetName }); window.__dbg.city = city; for (const p of city.pois || []) towns.pois.push(p);
 world.pois = towns.pois; for (const p of towns.pois) foliage.clearArea(p.x, p.z, p.type === 'cache' ? 4 : p.r * 0.8);
 const wilds = (await Wilds.load(gltfLoader, { ...P, name: presetName })).place(world, towns, foliage); wilds.build(scene, P); propKit.rebuild(); towns.rebuildDynamic(); window.__dbg.wilds = wilds;
 log('wilds', wilds.sites.length, 'sites', wilds.forts.length, 'forts', wilds.jumps.length, 'jumps', wilds.trials.length, 'trials', wilds.shards.length, 'shards', wilds.fills, 'gap fills');
 log('towns', towns.houses.length, 'houses', towns.pois.length, 'pois', towns.parking.length, 'parking', (performance.now() - t4) | 0, 'ms');
 log('ez-tree kinds', await foliage.useModels('models/trees.glb', gltfLoader));
+{ const ts = city.treeSpots || []; foliage.addStatic(KIND.OAK, ts.filter((_, i) => i % 3 !== 2), 0.62, 0.78); foliage.addStatic(KIND.BIRCH, ts.filter((_, i) => i % 3 === 2), 0.8, 0.95); log('street trees', ts.length); }
 log('impostors', foliage.bakeImpostors(renderer));
 const under = await Undergrowth.load(gltfLoader, scene, world, terrain, P); window.__dbg.under = under;
 
@@ -101,6 +107,8 @@ addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
 const game = await Game.create({ ctx, world, physics, humans, towns, foliage, input, audio, vehicles, wilds, preset: { ...P, name: presetName }, spawn: sp });
 const player = game.player, followCam = game.cam;
 game.traffic = traffic; traffic.onWreck = (a) => { game.cam.shake = Math.max(game.cam.shake, 1); audio.play('punch', a.pos, 1.4); };
+const weather = new Weather({ scene, camera, world, sky, sun: sunL, post, audio, preset: { ...P, name: presetName }, atmo, towns }); window.__dbg.weather = weather; game.weather = weather; game.city = city;
+const mirror = (presetName === 'ultra' || presetName === 'high') && city.streets ? new Mirror(renderer, scene, camera, { x: world.city.x, z: world.city.z, y: world.city.y + 0.07, radius: world.city.half + 80, scale: presetName === 'ultra' ? 0.5 : 0.33, hide: [weather.rainMesh, weather.splash, city.streets, foliage.grass?.mesh] }) : null; window.__dbg.mirror = mirror;
 window.__dbg.game = game; game.post = post; post.grade.uniforms.get('uFlashCol').value.setRGB(0.7, 0.04, 0.06); window.__dbg.player = player; window.__dbg.input = input; window.__dbg.humans = humans; window.__dbg.physics = physics;
 const freeView = qd.has('view');
 game.story = new Story(game, { chapter: qd.get('chapter'), enabled: false }); window.__dbg.story = game.story;
@@ -140,6 +148,7 @@ addEventListener('resize', resize); resize();
 // simulation without rendering (also used by headless tests: __dbg.sim(steps, dt))
 function logic(dt, n) {
   input.poll();
+  if (input.hit('KeyY') && game.hud) { const m = weather.cycleMode(); game.hud.announce('Weather', m === 'auto' ? 'Following the sky' : m[0].toUpperCase() + m.slice(1), 2); }
   if (n % 15 === 0) { physics.ensureAround([player.position, ...vehicles.points()], 160); towns.syncPhysics(physics, player.position); }
   towns.updateDynamic(dt); kit.update(camera.position); propKit.update(camera.position);
   physics.step(Math.max(dt, 1 / 240));
@@ -158,12 +167,16 @@ function frame() {
   logic(dt, frames);
   terrain.update(camera.position);
   sky.update(camera);
+  weather.update(dt, { playerPos: player.position, indoors: !game.paused && !!towns.insideHouse?.(player.position) });
+  city.update(t, { signalState: (k, a) => traffic.signalState(k, a), sky: atmo.zenithColor, overcast: weather.overcast, camPos: camera.position });
   sunL.update(freeView || game.paused ? camera.position : player.position);
   water.update(camera, atmo, t, innerHeight);
   foliage.update(camera, t); under.update(camera.position);
   if (foliage.grass) { const pp = player.position; foliage.grass.pushers[0] = { x: pp.x, y: pp.y, z: pp.z, r: 0.9 }; }
   if (foliage.grass) foliage.grass.setLight(atmo.sunDir, atmo.sunColor, atmo.zenithColor);
+  if (mirror) mirror.update(scene.fog?.density || 0);
   post.render(dt);
+  if (frames % 30 === 0) game.hud.weather(weather.label());
   frames++; frame.acc = (frame.acc || 0) * 0.9 + dt * 0.1; window.__dbg.fps = 1 / frame.acc;
   if (frames === 3) { window.__ready = true; log('ready', (performance.now() - t0) | 0, 'ms'); }
   requestAnimationFrame(frame);

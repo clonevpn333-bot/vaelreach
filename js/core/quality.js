@@ -1,19 +1,27 @@
 // Graphics presets. "high" for desktop GPUs, "low" for Chromebooks / integrated graphics.
 // Auto-detected from the GPU string, then adjusted at runtime by a frame-time governor.
 export const PRESETS = {
+  // RTX-class desktop GPUs (e.g. RTX 4070/5070 Ti and up): bigger shadow cascade, longer draw distances, denser city life
+  ultra: {
+    name: 'Ultra', pixelRatio: 1.5, renderScale: 1.0, shadows: true, shadowMap: 4096, shadowRange: 110, shadowRadius: 3, ao: true,
+    fog: { density: 0.0007, falloff: 0.006, start: 90, base: 0 },
+    terrainLods: 9, terrainMesh: 48, bloom: true, shafts: true, fxaa: true, stylize: true, halftone: true,
+    waterDetail: 1, grassDensity: 1.35, treeDensity: 1.15, treeDistance: 2000, propDistance: 900, clouds: true,
+    effects: true, maxNpcs: 64, traffic: 110, trafficRange: 560, peds: 64, rain: 14000, impostor: 256, ultra: true,
+  },
   high: {
     name: 'High', pixelRatio: 1.5, renderScale: 1.0, shadows: true, shadowMap: 4096, shadowRange: 70, shadowRadius: 3, ao: true,
     fog: { density: 0.0008, falloff: 0.006, start: 70, base: 0 },
     terrainLods: 8, terrainMesh: 32, bloom: true, shafts: true, fxaa: true, stylize: true, halftone: true,
     waterDetail: 1, grassDensity: 1, treeDensity: 1, treeDistance: 1400, propDistance: 600, clouds: true,
-    effects: true, maxNpcs: 40,
+    effects: true, maxNpcs: 40, traffic: 64, trafficRange: 440, peds: 36, rain: 8000, impostor: 192,
   },
   low: {
     name: 'Chromebook', pixelRatio: 1.0, renderScale: 0.7, shadows: true, shadowMap: 1024, shadowRange: 36, shadowRadius: 2, ao: true,
     fog: { density: 0.0014, falloff: 0.006, start: 40, base: 0 },
     terrainLods: 7, terrainMesh: 16, bloom: false, shafts: false, fxaa: true, stylize: true, halftone: false,
     waterDetail: 0, grassDensity: 0.25, treeDensity: 0.45, treeDistance: 700, propDistance: 300, clouds: false,
-    effects: true, maxNpcs: 16,
+    effects: true, maxNpcs: 16, traffic: 26, trafficRange: 330, peds: 14, rain: 2500, impostor: 128,
   },
 };
 
@@ -30,7 +38,10 @@ export function detectPreset(renderer) {
   gpu = String(gpu).toLowerCase();
   const cros = /cros/i.test(navigator.userAgent);
   const weak = cros || /mali|adreno|powervr|swiftshader|llvmpipe|intel\(r\) (hd|uhd) graphics [0-9]{3}\b|intel.*(hd|uhd)/.test(gpu) || (navigator.deviceMemory && navigator.deviceMemory <= 4);
-  return weak ? 'low' : 'high';
+  if (weak) return 'low';
+  // RTX 30/40/50 (60-class and up), RX 6800+/7800+/9070, Apple M-Max/Ultra: Ultra
+  const big = /rtx\s*(30[6-9]0|40[6-9]0|50[6-9]0)|rtx\s*a[4-6]000|rx\s*(6[89]\d\d|7[89]\d\d|90[67]0)|apple m\d (max|ultra)/.test(gpu);
+  return big ? 'ultra' : 'high';
 }
 
 export function savePreset(name) { try { localStorage.setItem('vaelreach.quality', name); } catch (e) { /* ignore */ } }

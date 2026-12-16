@@ -38,6 +38,7 @@ export class HUD {
     this.subs = el('div', 'subs', this.root);
     this.banner = el('div', 'banner', this.root);
     this.region = el('div', 'region', this.root);
+    this.wx = el('div', 'wx', this.root, '<i></i><span>Clear</span>');
     this.cross = el('div', 'cross', this.root, '<i></i><i></i><i></i><i></i><b></b>');
     this.hit = el('div', 'hit', this.root);
     this.feedEl = el('div', 'feed', this.root);
@@ -104,6 +105,15 @@ export class HUD {
     }
     // race loop
     if (w.track?.length) { g.strokeStyle = 'rgba(255,70,110,.8)'; g.setLineDash([6, 4]); g.lineWidth = 2; g.beginPath(); w.track.forEach((p, k) => { const [X, Y] = P(p[0], p[1]); k ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.stroke(); g.setLineDash([]); }
+    // Ironhaven: block slabs and building mass
+    if (w.city?.blocks) {
+      for (const b of w.city.blocks) {
+        const [X0, Y0] = P(b.x0 - 3.4, b.z0 - 3.4), [X1, Y1] = P(b.x1 + 3.4, b.z1 + 3.4), [x0, y0] = P(b.x0, b.z0), [x1, y1] = P(b.x1, b.z1);
+        g.fillStyle = '#b9b3a6'; g.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
+        g.fillStyle = b.type === 'park' ? '#7ea65a' : b.type === 'plaza' ? '#d8cdb4' : ['foundry', 'warehouse', 'tanks', 'yard'].includes(b.type) ? '#6a5a50' : b.type === 'tower' ? '#4a5260' : '#8a5a44';
+        g.fillRect(x0, y0, x1 - x0, y1 - y0);
+      }
+    }
     // building footprints
     if (this.towns) {
       g.fillStyle = '#7a4a34'; g.strokeStyle = 'rgba(40,20,10,.6)'; g.lineWidth = 0.6;
@@ -254,6 +264,7 @@ export class HUD {
     B.classList.add('on'); B.querySelector('.fg').style.transform = `scaleX(${Math.max(0, frac)})`;
     this._bossTr = Math.max(frac, this._bossTr - 0.006); B.querySelector('.tr').style.transform = `scaleX(${Math.max(0, this._bossTr)})`;
   }
+  weather(label) { if (label === this._wxl) return; this._wxl = label; this.wx.querySelector('span').textContent = label; this.wx.className = 'wx' + (/storm/i.test(label) ? ' storm' : /rain|overcast/i.test(label) ? ' rain' : ''); }
   objective(text) { this.obj.innerHTML = text ? `<b>OBJECTIVE</b>${text}` : ''; }
   // short pickups go to the feed; alerts to the centre toast
   toast(text, secs = 1.8) {

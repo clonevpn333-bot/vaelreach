@@ -10,6 +10,8 @@ import { Races, beam } from './races.js';
 import { Monsters } from './monsters.js';
 import { Dragon } from './dragon.js';
 import { Bandits } from './bandits.js';
+import { Dialog } from '../ui/dialog.js';
+import { talkTo, identity } from './talk.js';
 
 const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), tmp3 = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);
@@ -25,6 +27,7 @@ export class Game {
     this.player = new Player({ scene: this.scene, physics, world, human: humans.spawn('rook'), pos: spawn });
     this.cam = new FollowCam(this.camera, world, physics);
     this.cam.yaw = 0;
+    this.dialog = new Dialog(this);
     this.hud = new HUD(document.getElementById('ui'), world); this.hud.towns = towns; this.hud.sites = wilds?.sites;
     this.wpBeam = beam(0x5ad1ff, 3, 90); this.wpBeam.visible = false; this.scene.add(this.wpBeam);
     this.prevVel = new THREE.Vector3();
@@ -38,7 +41,7 @@ export class Game {
     this.npcs = await NPCSystem.create({
       scene: this.scene, world: this.world, towns: this.towns, humans: this.humans, physics: this.physics, preset: this.preset,
       hooks: {
-        playerPos: () => this.player.position, camPos: () => this.camera.position,
+        playerPos: () => this.player.position, camPos: () => this.camera.position, traffic: () => this.traffic,
         attachPistol: (h) => this.attachPistol(h),
         shout: (n, text) => { if (n.pos.distanceTo(this.player.position) < 40) this.hud.say(n.role === 'guard' ? 'Guard' : 'Villager', text, n.role === 'guard' ? '#ff6a6a' : '#cfd8ff', 2.2); },
         lineOfSight: (a, b) => this.lineOfSight(a, b),
@@ -147,9 +150,14 @@ export class Game {
     for (const c of this.towns.chests) { if (c.open) continue; const d = Math.hypot(c.x - p.x, c.z - p.z); if (d < bd && Math.abs(c.y - p.y) < 1.5) { bd = d; best = c; kind = 'chest'; } }
     if (!best) for (const d of this.towns.doors) { const cx = d.x + Math.cos(d.yaw) * 0.6, cz = d.z - Math.sin(d.yaw) * 0.6, dd = Math.hypot(cx - p.x, cz - p.z); if (dd < bd) { bd = dd; best = d; kind = 'door'; } }
     if (!best) for (const n of this.npcs.all()) {
-      const d = n.pos.distanceTo(p); if (d > 1.6) continue;
-      if (n.dead && !n.looted) { best = n; kind = 'body'; break; }
-      if (!n.dead && n.role === 'villager' && !n.pickpocketed && n.state !== 'flee') { best = n; kind = 'pocket'; break; }
+      const d = n.pos.distanceTo(p); if (d > 2.4) continue;
+      if (n.dead && !n.looted) { if (d < 1.8) { best = n; kind = 'body'; break; } continue; }
+      if (!n.dead && n.role === 'villager' && n.state !== 'flee') {
+        // sneaking up from behind: pick their pocket; otherwise strike up a conversation
+        const behind = Math.sin(n.yaw) * (p.x - n.pos.x) + Math.cos(n.yaw) * (p.z - n.pos.z) < -0.2;
+        if (this.player.crouch && behind && !n.pickpocketed && d < 1.6) { best = n; kind = 'pocket'; break; }
+        if (!this.player.crouch && this.state.wanted < 3) { best = n; kind = 'talk'; break; }
+      }
     }
     if (!best && this.vehicles) {
       const a = this.vehicles.nearestActive(p, 3.6); if (a) return { best: a, kind: 'car' };
@@ -163,6 +171,7 @@ export class Game {
     switch (kind) {
       case 'chest': return 'Loot chest'; case 'door': return best.target ? 'Close door' : 'Open door';
       case 'body': return 'Search body'; case 'pocket': return 'Pickpocket';
+      case 'talk': { const id = identity(best); return `Talk to ${id.first} (${id.job})`; }
       case 'car': return `Drive ${best.M.name}`;
       case 'parked': return (best.owner === 'none' || best.owner?.startsWith?.('poi') ? 'Take ' : 'Steal ') + this.vehicles.models[best.model].name;
       case 'carjack': return `Carjack ${this.vehicles.models[best.model].name}`;
@@ -176,6 +185,7 @@ export class Game {
     const { best, kind } = this.interact(); if (!best) return;
     const P = this.player;
     if (kind === 'story') { this.story.use(best); return; }
+    if (kind === 'talk') { talkTo(this, best); return; }
     if (kind === 'door') { best.target = best.target ? 0 : 1; this.audio.play('door', best); }
     if (kind === 'chest') {
       best.open = true; this.towns._dirty = true; this.audio.play('chest', best); setTimeout(() => this.audio.play('coins', best), 250);
@@ -335,7 +345,8 @@ export class Game {
     if (this.multi && I.hit('KeyT')) this.multi.openChat();
     this.multi?.update(dt);
     if (I.hit('KeyM') || (this.hud.mapOpen && I.hit('Escape'))) this.hud.toggleMap();
-    const blocked = this.hud.mapOpen;
+    const blocked = this.hud.mapOpen || this.dialog.isOpen;
+    if (this.dialog.isOpen) { this.dialog.update(I); const n = this.talkingTo; if (n && (n.dead || n.state === 'flee' || n.pos.distanceTo(P.position) > 5)) this.dialog.close(); }
     const D = this.dragon, riding = D?.state === 'ridden';
     // waypoint beam
     const wp = this.hud.waypoint; this.wpBeam.visible = !!wp;
